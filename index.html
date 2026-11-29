@@ -286,6 +286,8 @@
     .auth-msg.ok { color: var(--green); } .auth-msg.err { color: #ff7a8c; }
     .auth-mail { color: var(--muted); margin-bottom: 12px; word-break: break-all; }
     .auth-favs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; } .auth-favs li { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .92rem; } .auth-favs .none { color: var(--muted); background: none; border: 0; padding: 0; }
+    .auth-box .pw { position: relative; display: block; } .auth-box .pw input { width: 100%; padding-right: 44px; }
+    .auth-box .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 1.1rem; line-height: 1; opacity: .75; } .auth-box .eye:hover { opacity: 1; background: rgba(255,255,255,.08); }
     .auth-box label[hidden] { display: none; }
     @media (max-width: 640px) { nav { gap: 8px; padding: 12px; } .logo { font-size: 1.3rem; white-space: nowrap; } .tab { white-space: nowrap; padding: 8px 11px; font-size: .85rem; } .tabs { flex-shrink: 1; } }
     .btn.fav { padding-left: 14px; padding-right: 14px; font-size: 1.15rem; line-height: 1; } .btn.fav.on { color: #ff3d8b; border-color: rgba(255,61,139,.6); }
@@ -305,8 +307,8 @@
         <form id="auth-form" autocomplete="on">
           <label id="auth-pseudo-l" hidden>Pseudo<input id="auth-pseudo" type="text" maxlength="24" autocomplete="nickname"></label>
           <label>Adresse e-mail<input id="auth-email" type="email" required autocomplete="email"></label>
-          <label>Mot de passe<input id="auth-pass" type="password" required minlength="8" autocomplete="current-password"></label>
-          <label id="auth-pass2-l" hidden>Confirmer le mot de passe<input id="auth-pass2" type="password" minlength="8" autocomplete="new-password"></label>
+          <label>Mot de passe<span class="pw"><input id="auth-pass" type="password" required minlength="8" autocomplete="current-password"><button type="button" class="eye" data-eye="auth-pass" aria-label="Afficher le mot de passe" title="Afficher / masquer">👁️</button></span></label>
+          <label id="auth-pass2-l" hidden>Confirmer le mot de passe<span class="pw"><input id="auth-pass2" type="password" minlength="8" autocomplete="new-password"><button type="button" class="eye" data-eye="auth-pass2" aria-label="Afficher le mot de passe" title="Afficher / masquer">👁️</button></span></label>
           <button class="btn btn-play" id="auth-go" type="submit">Se connecter</button>
         </form>
         <p class="auth-link"><button type="button" id="auth-forgot">Mot de passe oublié ?</button></p>
@@ -721,7 +723,7 @@
       refreshAuthUI();
     }
     function showAuth(open) {
-      A("auth").hidden = !open; if (!open) return;
+      A("auth").hidden = !open; resetEyes(); if (!open) return;
       A("auth-out").hidden = !!sess; A("auth-in").hidden = !sess;
       setMsg("auth-msg", ""); setMsg("auth-msg2", "");
       if (sess) {
@@ -734,11 +736,18 @@
       authMode = m;
       document.querySelectorAll(".auth-tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
       A("auth-pseudo-l").hidden = m !== "signup";
-      A("auth-pass2-l").hidden = m !== "signup"; A("auth-pass2").required = m === "signup"; A("auth-pass2").value = "";
+      resetEyes(); A("auth-pass2-l").hidden = m !== "signup"; A("auth-pass2").required = m === "signup"; A("auth-pass2").value = "";
       A("auth-go").textContent = m === "signup" ? "Créer mon compte" : "Se connecter";
       A("auth-title").textContent = m === "signup" ? "Créer un compte" : "Connexion";
       A("auth-pass").autocomplete = m === "signup" ? "new-password" : "current-password";
     }
+    // Œil : afficher / masquer le mot de passe
+    function resetEyes() { document.querySelectorAll(".auth-box .eye").forEach(b => { const i = A(b.dataset.eye); i.type = "password"; b.textContent = "👁️"; b.setAttribute("aria-label", "Afficher le mot de passe"); }); }
+    document.querySelectorAll(".auth-box .eye").forEach(b => b.addEventListener("click", () => {
+      const i = A(b.dataset.eye), show = i.type === "password";
+      i.type = show ? "text" : "password"; b.textContent = show ? "🙈" : "👁️";
+      b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe"); i.focus();
+    }));
     A("auth-btn").onclick = () => showAuth(true);
     A("auth-x").onclick = () => showAuth(false);
     A("auth").addEventListener("click", e => { if (e.target === A("auth")) showAuth(false); });
