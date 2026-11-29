@@ -288,6 +288,8 @@
     .auth-favs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; } .auth-favs li { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .92rem; } .auth-favs .none { color: var(--muted); background: none; border: 0; padding: 0; }
     .auth-box .pw { position: relative; display: block; } .auth-box .pw input { width: 100%; padding-right: 44px; }
     .auth-box .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 1.1rem; line-height: 1; opacity: .75; } .auth-box .eye:hover { opacity: 1; background: rgba(255,255,255,.08); }
+    #auth-code { text-align: center; font-size: 1.6rem; letter-spacing: .35em; }
+    .auth-box label[hidden], .auth-box [hidden] { display: none !important; }
     .auth-box label[hidden] { display: none; }
     @media (max-width: 640px) { nav { gap: 8px; padding: 12px; } .logo { font-size: 1.3rem; white-space: nowrap; } .tab { white-space: nowrap; padding: 8px 11px; font-size: .85rem; } .tabs { flex-shrink: 1; } }
     .btn.fav { padding-left: 14px; padding-right: 14px; font-size: 1.15rem; line-height: 1; } .btn.fav.on { color: #ff3d8b; border-color: rgba(255,61,139,.6); }
@@ -303,7 +305,15 @@
       <button class="auth-x" id="auth-x" type="button" aria-label="Fermer">✕</button>
       <div id="auth-out">
         <h2 id="auth-title">Connexion</h2>
-        <div class="auth-tabs"><button type="button" data-m="login" class="on">Se connecter</button><button type="button" data-m="signup">Créer un compte</button></div>
+        <div class="auth-tabs" id="auth-tabs"><button type="button" data-m="login" class="on">Se connecter</button><button type="button" data-m="signup">Créer un compte</button></div>
+        <div id="auth-verify" hidden>
+          <p class="auth-mail" id="auth-verify-t"></p>
+          <form id="auth-code-form" autocomplete="one-time-code">
+            <label>Code reçu par e-mail<input id="auth-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="123456"></label>
+            <button class="btn btn-play" id="auth-code-go" type="submit">Valider le code</button>
+          </form>
+          <p class="auth-link"><button type="button" id="auth-resend">Renvoyer le code</button> · <button type="button" id="auth-vback">Retour</button></p>
+        </div>
         <form id="auth-form" autocomplete="on">
           <label id="auth-pseudo-l" hidden>Pseudo<input id="auth-pseudo" type="text" maxlength="24" autocomplete="nickname"></label>
           <label>Adresse e-mail<input id="auth-email" type="email" required autocomplete="email"></label>
@@ -311,7 +321,7 @@
           <label id="auth-pass2-l" hidden>Confirmer le mot de passe<span class="pw"><input id="auth-pass2" type="password" minlength="8" autocomplete="new-password"><button type="button" class="eye" data-eye="auth-pass2" aria-label="Afficher le mot de passe" title="Afficher / masquer">👁️</button></span></label>
           <button class="btn btn-play" id="auth-go" type="submit">Se connecter</button>
         </form>
-        <p class="auth-link"><button type="button" id="auth-forgot">Mot de passe oublié ?</button></p>
+        <p class="auth-link" id="auth-forgot-p"><button type="button" id="auth-forgot">Mot de passe oublié ?</button></p>
         <div class="auth-msg" id="auth-msg" role="status"></div>
       </div>
       <div id="auth-in" hidden>
@@ -764,17 +774,73 @@
         const r = authMode === "signup"
           ? await sb("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password: pass, data: { pseudo } }) }, false)
           : await sb("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password: pass }) }, false);
-        if (!r.ok) return setMsg("auth-msg", frErr(r, "Impossible de continuer"), "err");
+        if (!r.ok) {
+          const em = String((r.j && (r.j.msg || r.j.error_code || r.j.error_description || r.j.message)) || "").toLowerCase();
+          if (em.includes("not_confirmed") || em.includes("not confirmed")) return showVerify(email, "Ton adresse e-mail n'est pas encore confirmée. Entre le code reçu par e-mail, ou clique sur « Renvoyer le code ».");
+          return setMsg("auth-msg", frErr(r, "Impossible de continuer"), "err");
+        }
         if (r.j && r.j.access_token) {
           keepSession(r.j);
           // Crée ou met à jour le profil dans la base de données
           await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
           await loadFavs(); showAuth(true); setMsg("auth-msg2", "Connecté ✅", "ok");
           if (goBack()) return;
-        } else setMsg("auth-msg", "Compte créé ! Vérifie ta boîte mail (et les spams) pour confirmer ton adresse, puis connecte-toi.", "ok");
+        } else if (authMode === "signup" && r.j && Array.isArray(r.j.identities) && r.j.identities.length === 0) {
+          // Supabase répond « ok » sans rien envoyer quand l'adresse a déjà un compte
+          setMode("login"); setMsg("auth-msg", "Cette adresse e-mail a déjà un compte. Connecte-toi (ou « Mot de passe oublié »). Si tu ne l'as jamais confirmée, connecte-toi puis demande un nouveau code.", "err");
+        } else showVerify(email, "Compte créé ! Entre le code reçu par e-mail (regarde aussi les spams). S'il n'arrive pas, clique sur « Renvoyer le code ».");
       } catch (err) { setMsg("auth-msg", "Réseau injoignable. Réessaie.", "err"); }
       finally { A("auth-go").disabled = false; }
     });
+    // ----- Confirmation de l'adresse e-mail par code (ou par lien) -----
+    let pendingEmail = "";
+    function showVerify(email, text) {
+      pendingEmail = email;
+      A("auth-form").hidden = true; A("auth-tabs").hidden = true; A("auth-forgot-p").hidden = true; A("auth-verify").hidden = false;
+      A("auth-title").textContent = "Confirme ton e-mail"; A("auth-verify-t").textContent = email;
+      setMsg("auth-msg", text, "ok"); A("auth-code").value = ""; A("auth-code").focus();
+    }
+    function hideVerify() {
+      A("auth-form").hidden = false; A("auth-tabs").hidden = false; A("auth-forgot-p").hidden = false; A("auth-verify").hidden = true;
+      setMode(authMode); setMsg("auth-msg", "");
+    }
+    async function finishLogin(j, pseudo) {
+      keepSession(j);
+      await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
+      await loadFavs(); hideVerify(); showAuth(true); setMsg("auth-msg2", "Compte confirmé, tu es connecté ✅", "ok");
+      return goBack();
+    }
+    A("auth-code-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const code = A("auth-code").value.replace(/\s/g, "");
+      if (code.length < 6) return setMsg("auth-msg", "Entre le code à 6 chiffres reçu par e-mail.", "err");
+      A("auth-code-go").disabled = true; setMsg("auth-msg", "Vérification…");
+      try {
+        let r = await sb("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "signup", email: pendingEmail, token: code }) }, false);
+        if (!r.ok) r = await sb("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: "email", email: pendingEmail, token: code }) }, false);
+        if (r.ok && r.j && r.j.access_token) { await finishLogin(r.j, A("auth-pseudo").value.trim()); return; }
+        setMsg("auth-msg", "Code incorrect ou expiré. Clique sur « Renvoyer le code » pour en recevoir un nouveau.", "err");
+      } catch (err) { setMsg("auth-msg", "Réseau injoignable. Réessaie.", "err"); }
+      finally { A("auth-code-go").disabled = false; }
+    });
+    A("auth-resend").onclick = async () => {
+      const r = await sb("/auth/v1/resend", { method: "POST", body: JSON.stringify({ type: "signup", email: pendingEmail }) }, false).catch(() => ({ ok: false }));
+      setMsg("auth-msg", r.ok ? "Nouveau code envoyé ✉️ (regarde aussi les spams)." : (r.status === 429 ? "Attends une minute avant de redemander un code." : frErr(r, "Impossible de renvoyer le code")), r.ok ? "ok" : "err");
+    };
+    A("auth-vback").onclick = hideVerify;
+    // Si l'e-mail contient un LIEN de confirmation : on arrive ici avec la session dans l'adresse (#access_token=…)
+    async function fromEmailLink() {
+      if (!/access_token=/.test(location.hash)) return;
+      const h = new URLSearchParams(location.hash.slice(1));
+      history.replaceState(null, "", location.pathname + location.search);
+      if (!h.get("access_token")) return;
+      const u = await fetch(SB.url + "/auth/v1/user", { headers: { apikey: SB.key, Authorization: "Bearer " + h.get("access_token") } }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!u) return;
+      keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600, user: u });
+      await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: sess.pseudo || null }) }).catch(() => {});
+      await loadFavs(); showAuth(true); setMsg("auth-msg2", "Adresse confirmée, tu es connecté ✅", "ok");
+    }
+    fromEmailLink(); addEventListener("hashchange", fromEmailLink);
     A("auth-forgot").onclick = async () => {
       const email = A("auth-email").value.trim();
       if (!email) return setMsg("auth-msg", "Écris d'abord ton e-mail ci-dessus.", "err");
