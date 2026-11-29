@@ -306,6 +306,7 @@
           <label id="auth-pseudo-l" hidden>Pseudo<input id="auth-pseudo" type="text" maxlength="24" autocomplete="nickname"></label>
           <label>Adresse e-mail<input id="auth-email" type="email" required autocomplete="email"></label>
           <label>Mot de passe<input id="auth-pass" type="password" required minlength="8" autocomplete="current-password"></label>
+          <label id="auth-pass2-l" hidden>Confirmer le mot de passe<input id="auth-pass2" type="password" minlength="8" autocomplete="new-password"></label>
           <button class="btn btn-play" id="auth-go" type="submit">Se connecter</button>
         </form>
         <p class="auth-link"><button type="button" id="auth-forgot">Mot de passe oublié ?</button></p>
@@ -733,6 +734,7 @@
       authMode = m;
       document.querySelectorAll(".auth-tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
       A("auth-pseudo-l").hidden = m !== "signup";
+      A("auth-pass2-l").hidden = m !== "signup"; A("auth-pass2").required = m === "signup"; A("auth-pass2").value = "";
       A("auth-go").textContent = m === "signup" ? "Créer mon compte" : "Se connecter";
       A("auth-title").textContent = m === "signup" ? "Créer un compte" : "Connexion";
       A("auth-pass").autocomplete = m === "signup" ? "new-password" : "current-password";
@@ -747,6 +749,7 @@
       e.preventDefault();
       const email = A("auth-email").value.trim(), pass = A("auth-pass").value, pseudo = A("auth-pseudo").value.trim();
       if (authMode === "signup" && pseudo && (pseudo.length < 2 || pseudo.length > 24)) return setMsg("auth-msg", "Le pseudo doit faire entre 2 et 24 caractères.", "err");
+      if (authMode === "signup" && pass !== A("auth-pass2").value) { A("auth-pass2").value = ""; A("auth-pass2").focus(); return setMsg("auth-msg", "Les deux mots de passe ne sont pas identiques.", "err"); }
       A("auth-go").disabled = true; setMsg("auth-msg", "Un instant…");
       try {
         const r = authMode === "signup"
