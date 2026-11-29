@@ -733,8 +733,15 @@
       }
       refreshAuthUI();
     }
+    // Efface les champs du formulaire (e-mail, mots de passe, pseudo, code) : rien ne reste affiché après une déconnexion
+    function clearAuthForm(all) {
+      ["auth-pass", "auth-pass2", "auth-code"].forEach(id => { A(id).value = ""; });
+      if (all) { ["auth-email", "auth-pseudo"].forEach(id => { A(id).value = ""; A(id).placeholder = ""; }); }
+      A("auth-pass").placeholder = ""; A("auth-pass2").placeholder = "";
+      resetEyes();
+    }
     function showAuth(open) {
-      A("auth").hidden = !open; resetEyes(); if (!open) return;
+      A("auth").hidden = !open; clearAuthForm(false); if (!open) return;
       A("auth-out").hidden = !!sess; A("auth-in").hidden = !sess;
       setMsg("auth-msg", ""); setMsg("auth-msg2", "");
       if (sess) {
@@ -787,7 +794,7 @@
           return setMsg("auth-msg", frErr(r, "Impossible de continuer"), "err");
         }
         if (r.j && r.j.access_token) {
-          keepSession(r.j);
+          keepSession(r.j); clearAuthForm(true);
           // Crée ou met à jour le profil dans la base de données
           await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
           await loadFavs(); showAuth(true); setMsg("auth-msg2", "Connecté ✅", "ok");
@@ -812,7 +819,7 @@
       setMode(authMode); setMsg("auth-msg", "");
     }
     async function finishLogin(j, pseudo) {
-      keepSession(j);
+      keepSession(j); clearAuthForm(true);
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
       await loadFavs(); hideVerify(); showAuth(true); setMsg("auth-msg2", "Compte confirmé, tu es connecté ✅", "ok");
       return goBack();
@@ -856,7 +863,9 @@
     };
     A("auth-logout").onclick = async () => {
       try { await sb("/auth/v1/logout", { method: "POST" }); } catch (e) {}
-      sess = null; SBS.set(null); FAVS = new Set(); refreshAuthUI(); showAuth(false);
+      sess = null; SBS.set(null); FAVS = new Set();
+      clearAuthForm(true); authMode = "login"; hideVerify(); setMsg("auth-msg", ""); setMsg("auth-msg2", "");
+      refreshAuthUI(); showAuth(false);
     };
     A("auth-prof").addEventListener("submit", async e => {
       e.preventDefault();
