@@ -54,3 +54,20 @@ as $$
 $$;
 revoke all on function public.site_stats() from public;
 grant execute on function public.site_stats() to anon, authenticated;
+
+-- 5. Sauvegardes en ligne : la progression de chaque jeu, par compte
+create table if not exists public.saves (
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  game       text not null check (char_length(game) between 1 and 80),
+  data       jsonb not null default '{}'::jsonb check (pg_column_size(data) < 1000000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, game)
+);
+alter table public.saves enable row level security;
+drop policy if exists "sauvegardes : lecture"      on public.saves;
+drop policy if exists "sauvegardes : ajout"        on public.saves;
+drop policy if exists "sauvegardes : modification" on public.saves;
+create policy "sauvegardes : lecture"      on public.saves for select using (auth.uid() = user_id);
+create policy "sauvegardes : ajout"        on public.saves for insert with check (auth.uid() = user_id);
+create policy "sauvegardes : modification" on public.saves for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update on public.saves to authenticated;
