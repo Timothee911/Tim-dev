@@ -758,6 +758,7 @@
           // Crée ou met à jour le profil dans la base de données
           await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
           await loadFavs(); showAuth(true); setMsg("auth-msg2", "Connecté ✅", "ok");
+          if (goBack()) return;
         } else setMsg("auth-msg", "Compte créé ! Vérifie ta boîte mail (et les spams) pour confirmer ton adresse, puis connecte-toi.", "ok");
       } catch (err) { setMsg("auth-msg", "Réseau injoignable. Réessaie.", "err"); }
       finally { A("auth-go").disabled = false; }
@@ -792,6 +793,23 @@
         : await sb("/rest/v1/favorites", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ game: g }) }).catch(() => ({ ok: false }));
       if (!r.ok) { on ? FAVS.add(g) : FAVS.delete(g); refreshAuthUI(); alert(frErr(r, "Impossible d'enregistrer le favori")); }
     });
+    // Retour vers le jeu d'où on vient (lien « Se connecter sur Tim-dev » dans un jeu) : adresse ?retour=...#connexion
+    function retourUrl() {
+      try {
+        const r = new URLSearchParams(location.search).get("retour"); if (!r) return "";
+        const u = new URL(r, location.href);
+        return u.origin === location.origin && (u.protocol === "https:" || u.hostname === "127.0.0.1" || u.hostname === "localhost") ? u.href : "";
+      } catch (e) { return ""; }
+    }
+    function goBack() { const r = retourUrl(); if (!r) return false; location.href = r; return true; }
+    function checkConnexionLink() {
+      if (location.hash !== "#connexion") return;
+      history.replaceState(null, "", location.pathname + location.search);
+      if (sess) { if (!goBack()) showAuth(true); return; }
+      setMode("login"); showAuth(true);
+      if (retourUrl()) setMsg("auth-msg", "Connecte-toi pour retrouver et sauvegarder ta progression.", "");
+    }
+    checkConnexionLink(); addEventListener("hashchange", checkConnexionLink);
     refreshAuthUI(); if (sess) loadFavs();
 
     // ----- Page leurre : un lien secret + un code, puis une seule photo et rien d'autre -----

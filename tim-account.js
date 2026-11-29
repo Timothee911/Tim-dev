@@ -7,7 +7,9 @@
  *  - data-keys   : clés exactes en plus (séparées par des virgules)
  *  - data-exclude: clés à ne PAS sauvegarder
  *  - data-pos    : coin du bouton : tl, tr, bl, br
- *  La session (clé « tim_sb ») est partagée par tous les jeux, car ils sont sur le même site.
+ *  La connexion et la création de compte se font UNIQUEMENT sur le site Tim-dev. La session (clé « tim_sb »)
+ *  est partagée par tous les jeux (même site) : connecté sur Tim-dev = connecté dans les jeux.
+ *  Sans connexion (invité), la progression n'est PAS enregistrée : elle repart de zéro au rechargement.
  */
 (function () {
   'use strict';
@@ -18,7 +20,8 @@
   var PREFIX = split(D.prefix), KEYS = split(D.keys), EXCL = split(D.exclude), POS = D.pos || 'br';
   var SB = { url: 'https://gpeuehflunscjwowkyma.supabase.co', key: 'sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa' };
   var SITE = 'https://timothee911.github.io/Tim-dev/';
-  var LS = window.localStorage, _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem;
+  var LS = window.localStorage, _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem, _get = Storage.prototype.getItem;
+  var guestMem = {};   // invité : les clés du jeu vivent en mémoire et disparaissent au rechargement
 
   /* ---------- Quelles clés sont sauvegardées ---------- */
   function watched(k) {
@@ -29,7 +32,7 @@
   }
   function snapshot() {
     var o = {};
-    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (watched(k)) o[k] = LS.getItem(k); } } catch (e) {}
+    try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (watched(k)) o[k] = _get.call(LS, k); } } catch (e) {}
     return o;
   }
   function hash(o) {
@@ -38,12 +41,12 @@
     return h + ':' + s.length;
   }
   var MK = 'tim_sync_' + GAME;
-  var readMarker = function () { try { return JSON.parse(LS.getItem(MK) || 'null'); } catch (e) { return null; } };
+  var readMarker = function () { try { return JSON.parse(_get.call(LS, MK) || 'null'); } catch (e) { return null; } };
   var writeMarker = function (h) { try { _set.call(LS, MK, JSON.stringify({ hash: h, ts: Date.now() })); } catch (e) {} };
 
   /* ---------- Session (même format que le site Tim-dev) ---------- */
   var sess = null;
-  var loadSess = function () { try { sess = JSON.parse(LS.getItem('tim_sb') || 'null'); } catch (e) { sess = null; } };
+  var loadSess = function () { try { sess = JSON.parse(_get.call(LS, 'tim_sb') || 'null'); } catch (e) { sess = null; } };
   var saveSess = function (v) { sess = v; try { v ? _set.call(LS, 'tim_sb', JSON.stringify(v)) : _rem.call(LS, 'tim_sb'); } catch (e) {} };
   function keepSession(j, pseudo) {
     var u = j.user || {};
@@ -68,16 +71,6 @@
     }
     return go();
   }
-  function frErr(r, def) {
-    var m = String((r.j && (r.j.msg || r.j.error_description || r.j.message || r.j.error)) || '').toLowerCase();
-    if (m.indexOf('invalid login') >= 0) return 'E-mail ou mot de passe incorrect.';
-    if (m.indexOf('already') >= 0 && m.indexOf('registered') >= 0) return 'Cette adresse e-mail a déjà un compte.';
-    if (m.indexOf('not confirmed') >= 0) return "Confirme d'abord ton e-mail (regarde aussi les spams).";
-    if (m.indexOf('password') >= 0) return 'Mot de passe trop court (8 caractères minimum).';
-    if (r.status === 429) return 'Trop d’essais, réessaie dans quelques minutes.';
-    return def + (r.status ? ' (erreur ' + r.status + ')' : ' (réseau injoignable)');
-  }
-
   /* ---------- Synchronisation des sauvegardes ---------- */
   var status = 'off', ready = false, timer = null, pushing = false, dirty = false;
   function setStatus(s) { status = s; render(); }
@@ -132,14 +125,26 @@
 
   // Intercepte toutes les écritures du jeu dans le stockage pour déclencher la sauvegarde
   Storage.prototype.setItem = function (k, v) {
+    try {
+      if (this === LS && !sess && watched(String(k))) { guestMem[String(k)] = String(v); return; }   // invité : rien n'est écrit sur l'appareil
+    } catch (e) {}
     var r = _set.apply(this, arguments);
     try { if (this === LS && watched(String(k))) schedule(); } catch (e) {}
     return r;
   };
   Storage.prototype.removeItem = function (k) {
+    try {
+      if (this === LS && !sess && watched(String(k))) { delete guestMem[String(k)]; return; }
+    } catch (e) {}
     var r = _rem.apply(this, arguments);
     try { if (this === LS && watched(String(k))) schedule(); } catch (e) {}
     return r;
+  };
+  Storage.prototype.getItem = function (k) {
+    try {
+      if (this === LS && !sess && watched(String(k))) return Object.prototype.hasOwnProperty.call(guestMem, String(k)) ? guestMem[String(k)] : null;   // invité : on ne voit pas la progression de l'appareil
+    } catch (e) {}
+    return _get.apply(this, arguments);
   };
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
@@ -148,7 +153,7 @@
   });
 
   /* ---------- Interface : bouton + fenêtre ---------- */
-  var root, panel, btn, ui = false, mode = 'login';
+  var root, panel, btn, ui = false;
   var CSS = '#tim-acc{position:fixed;z-index:2147483000;font:600 13px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f2f3ff}' +
     '#tim-acc *{box-sizing:border-box}' +
     '#tim-acc .b{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,30,.78);backdrop-filter:blur(6px);color:inherit;font:inherit;cursor:pointer;opacity:.85;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -162,7 +167,7 @@
     '#tim-acc .t{display:flex;gap:6px;margin-bottom:8px}#tim-acc .t button{flex:1;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}#tim-acc .t .on{background:#22e4ff;color:#05060d;border-color:#22e4ff}' +
     '#tim-acc .m{min-height:1.2em;font-size:12px;margin-top:8px}.ok2{color:#3dff9a}.er{color:#ff7a8c}' +
     '@media(max-width:640px){#tim-acc .b span.n{display:none}#tim-acc .b{padding:8px 10px}}';
-  var STAT = { off: 'Pas connecté', sync: 'Sauvegarde…', ok: 'Sauvegardé en ligne', err: 'Sauvegarde impossible (réseau ?)', nodb: 'Base de données pas encore créée', big: 'Sauvegarde trop volumineuse' };
+  var STAT = { off: 'Invité', sync: 'Sauvegarde…', ok: 'Sauvegardé en ligne', err: 'Sauvegarde impossible (réseau ?)', nodb: 'Base de données pas encore créée', big: 'Sauvegarde trop volumineuse' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function place() {
     var s = root.style; s.top = s.bottom = s.left = s.right = 'auto';
@@ -186,47 +191,28 @@
   function render() {
     if (!ui) return;
     var who = sess ? esc(sess.pseudo || (sess.email || '').split('@')[0]) : '';
-    btn.innerHTML = sess ? '<i class="d ' + status + '"></i>☁️ <span class="n">' + who + '</span>' : '🔐 <span class="n">Connexion</span>';
-    btn.title = sess ? STAT[status] || '' : 'Connexion Tim-dev : sauvegarde en ligne de ta progression';
+    btn.innerHTML = sess ? '<i class="d ' + status + '"></i>☁️ <span class="n">' + who + '</span>' : '👤 <span class="n">Invité</span>';
+    btn.title = sess ? STAT[status] || '' : 'Invité : ta progression n\u2019est pas enregistrée. Connecte-toi sur Tim-dev.';
     if (!panel.hidden) renderPanel();
   }
   var msgBox = function () { return panel.querySelector('.m'); };
   function say(t, c) { var m = msgBox(); if (m) { m.textContent = t || ''; m.className = 'm ' + (c || ''); } }
+  function loginUrl() { return SITE + '?retour=' + encodeURIComponent(location.href) + '#connexion'; }
   function renderPanel() {
     if (sess) {
       panel.innerHTML = '<h4>👤 ' + esc(sess.pseudo || 'Mon compte') + '</h4><p>' + esc(sess.email || '') + '</p><p><i class="d ' + status + '" style="display:inline-block;margin-right:6px"></i>' + (STAT[status] || '') + '</p>' +
-        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Tim-dev</button><button class="a s" data-a="out">Se déconnecter</button><div class="m"></div>';
+        '<button class="a" data-a="sync">↻ Sauvegarder maintenant</button><button class="a s" data-a="site">Mon compte sur Tim-dev</button><div class="m"></div>';
     } else {
-      panel.innerHTML = '<h4>Connexion Tim-dev</h4><p>Un seul compte pour tous mes jeux : ta progression est sauvegardée en ligne.</p>' +
-        '<div class="t"><button type="button" data-m="login" class="' + (mode === 'login' ? 'on' : '') + '">Connexion</button><button type="button" data-m="signup" class="' + (mode === 'signup' ? 'on' : '') + '">Créer un compte</button></div>' +
-        '<form>' + (mode === 'signup' ? '<input name="pseudo" placeholder="Pseudo" maxlength="24" autocomplete="nickname">' : '') +
-        '<input name="email" type="email" placeholder="E-mail" required autocomplete="email"><input name="pass" type="password" placeholder="Mot de passe (8 caractères min.)" required minlength="8" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '">' +
-        '<button class="a" type="submit">' + (mode === 'signup' ? 'Créer mon compte' : 'Se connecter') + '</button></form><div class="m"></div>';
+      panel.innerHTML = '<h4>Tu joues en invité</h4><p>Ta progression n\u2019est <b>pas enregistrée</b> : elle repart de zéro quand tu recharges la page.</p>' +
+        '<p>Connecte-toi sur le site Tim-dev pour la garder, sur tous tes appareils.</p><button class="a" data-a="login">🔐 Se connecter sur Tim-dev</button>';
     }
     place();
   }
   function onPanel(e) {
     var t = e.target; if (!t.dataset) return;
-    if (t.dataset.m) { mode = t.dataset.m; renderPanel(); }
-    if (t.dataset.a === 'out') { api('/auth/v1/logout', { method: 'POST' }).catch(function () {}); saveSess(null); ready = false; setStatus('off'); panel.hidden = true; }
+    if (t.dataset.a === 'login') location.href = loginUrl();
     if (t.dataset.a === 'site') location.href = SITE;
     if (t.dataset.a === 'sync') { ready = true; push(false, true); say('Envoi…'); }
-  }
-  function submitPanel(e) {
-    e.preventDefault(); var el = e.target.elements, email = el.email.value.trim(), pass = el.pass.value, pseudo = el.pseudo ? el.pseudo.value.trim() : '';
-    if (pseudo && (pseudo.length < 2 || pseudo.length > 24)) return say('Pseudo : 2 à 24 caractères.', 'er');
-    say('Un instant…');
-    var req = mode === 'signup'
-      ? api('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email, password: pass, data: { pseudo: pseudo } }) }, false)
-      : api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: pass }) }, false);
-    req.then(function (r) {
-      if (!r.ok) return say(frErr(r, 'Impossible de continuer'), 'er');
-      if (r.j && r.j.access_token) {
-        keepSession(r.j, pseudo);
-        api('/rest/v1/profiles?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(function () {});
-        render(); initialSync();
-      } else say('Compte créé ! Vérifie ta boîte mail (et les spams) pour confirmer, puis connecte-toi.', 'ok2');
-    }).catch(function () { say('Réseau injoignable.', 'er'); });
   }
   function askConflict(when) {
     return new Promise(function (res) {
@@ -246,7 +232,7 @@
 
   function start() {
     build();
-    panel.addEventListener('click', onPanel); panel.addEventListener('submit', submitPanel);
+    panel.addEventListener('click', onPanel);
     render();
   }
   loadSess();
