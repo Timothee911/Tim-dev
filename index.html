@@ -309,7 +309,7 @@
         <div id="auth-verify" hidden>
           <p class="auth-mail" id="auth-verify-t"></p>
           <form id="auth-code-form" autocomplete="one-time-code">
-            <label>Code reçu par e-mail<input id="auth-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="123456"></label>
+            <label>Code reçu par e-mail (si ton e-mail en contient un)<input id="auth-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="123456"></label>
             <button class="btn btn-play" id="auth-code-go" type="submit">Valider le code</button>
           </form>
           <p class="auth-link"><button type="button" id="auth-resend">Renvoyer le code</button> · <button type="button" id="auth-vback">Retour</button></p>
@@ -776,7 +776,7 @@
           : await sb("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password: pass }) }, false);
         if (!r.ok) {
           const em = String((r.j && (r.j.msg || r.j.error_code || r.j.error_description || r.j.message)) || "").toLowerCase();
-          if (em.includes("not_confirmed") || em.includes("not confirmed")) return showVerify(email, "Ton adresse e-mail n'est pas encore confirmée. Entre le code reçu par e-mail, ou clique sur « Renvoyer le code ».");
+          if (em.includes("not_confirmed") || em.includes("not confirmed")) return showVerify(email, "Ton adresse e-mail n'est pas encore confirmée. Clique sur le lien de l'e-mail de confirmation (ou entre le code s'il y en a un), ou clique sur « Renvoyer le code ».");
           return setMsg("auth-msg", frErr(r, "Impossible de continuer"), "err");
         }
         if (r.j && r.j.access_token) {
@@ -788,7 +788,7 @@
         } else if (authMode === "signup" && r.j && Array.isArray(r.j.identities) && r.j.identities.length === 0) {
           // Supabase répond « ok » sans rien envoyer quand l'adresse a déjà un compte
           setMode("login"); setMsg("auth-msg", "Cette adresse e-mail a déjà un compte. Connecte-toi (ou « Mot de passe oublié »). Si tu ne l'as jamais confirmée, connecte-toi puis demande un nouveau code.", "err");
-        } else showVerify(email, "Compte créé ! Entre le code reçu par e-mail (regarde aussi les spams). S'il n'arrive pas, clique sur « Renvoyer le code ».");
+        } else showVerify(email, "Compte créé ! Un e-mail vient d'être envoyé : clique sur le lien « Confirm email address » qu'il contient (regarde aussi les spams). Si ton e-mail contient un code à la place, entre-le ci-dessous.");
       } catch (err) { setMsg("auth-msg", "Réseau injoignable. Réessaie.", "err"); }
       finally { A("auth-go").disabled = false; }
     });
