@@ -310,7 +310,8 @@
     .pf-av { overflow: hidden; font-family: 'Outfit', sans-serif; font-weight: 800; color: #05060d; } .pf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pf-av.small { width: 64px; height: 64px; font-size: 1.8rem; }
     .pf-photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .auth-ph { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+    .auth-ph { width: 30px; height: 30px; margin: -5px 0 -5px -6px; border-radius: 50%; object-fit: cover; vertical-align: middle; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+    .auth-ph.ini { display: inline-grid; place-items: center; font-style: normal; font-weight: 800; font-size: .9rem; color: #05060d; }
     .pf-favs { display: flex; flex-wrap: wrap; gap: 8px; }
     .pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
     .pf-kpi { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -819,17 +820,23 @@
     function refreshAuthUI(skipProfile) {
       const b = A("auth-btn");
       b.classList.toggle("on", !!sess);
-      b.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="">` : "👤") + " <span>" + esc(sess.pseudo || (sess.email || "").split("@")[0]) + "</span>" : "🔐 <span>Connexion</span>";
+      b.innerHTML = sess ? (sess.photo ? `<img class="auth-ph" src="${esc(sess.photo)}" alt="Ma photo">` : `<i class="auth-ph ini" style="background:${/^#[0-9a-f]{6}$/i.test(sess.color || "") ? sess.color : "#22e4ff"}">${esc(((sess.pseudo || sess.email || "?").trim()[0] || "?").toUpperCase())}</i>`) + " <span>" + esc(sess.pseudo || (sess.email || "").split("@")[0]) + "</span>" : "🔐 <span>Connexion</span>";
       if (!skipProfile && document.getElementById("profil").classList.contains("active")) renderProfile();
       document.querySelectorAll(".fav").forEach(el => { const on = FAVS.has(el.dataset.fav); el.classList.toggle("on", on); el.textContent = on ? "♥" : "♡"; });
+    }
+    // Photo, pseudo et couleur du compte : gardés dans la session pour le bouton du haut
+    function syncMeta(m) {
+      if (!sess) return;
+      sess.photo = m.avatar_url || ""; sess.color = m.color || ""; if (m.pseudo) sess.pseudo = m.pseudo;
+      SBS.set(sess);
     }
     async function loadFavs() {
       FAVS = new Set();
       if (sess) {
         const r = await sb("/rest/v1/favorites?select=game").catch(() => null);
         if (r && r.ok && Array.isArray(r.j)) FAVS = new Set(r.j.map(x => x.game));
-        const p = await sb("/rest/v1/profiles?select=pseudo&id=eq." + sess.uid).catch(() => null);
-        if (p && p.ok && p.j && p.j[0] && p.j[0].pseudo) { sess.pseudo = p.j[0].pseudo; SBS.set(sess); }
+        const u = sess ? await sb("/auth/v1/user").catch(() => null) : null;
+        if (sess && u && u.ok && u.j) syncMeta(u.j.user_metadata || {});
       }
       refreshAuthUI();
     }
@@ -1061,6 +1068,7 @@
       ]);
       if (u.status === 401) { sess = null; SBS.set(null); refreshAuthUI(); return null; }
       const user = u.ok ? u.j : { email: sess.email, user_metadata: { pseudo: sess.pseudo } };
+      if (u.ok) { syncMeta(user.user_metadata || {}); refreshAuthUI(true); }
       const saves = {}; if (sv.ok && Array.isArray(sv.j)) sv.j.forEach(x => saves[x.game] = x);
       return { user, meta: user.user_metadata || {}, saves };
     }
@@ -1208,7 +1216,7 @@
         const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio, color: col } }) }).catch(() => ({ ok: false }));
         if (r.ok && sess) await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo }) }).catch(() => {});
         if (!r.ok || !sess) return pfMsg("pf-msg-edit", r.status === 401 || r.status === 403 ? "Ta session a expiré : reconnecte-toi puis réessaie." : "Impossible d'enregistrer (erreur " + (r.status || "réseau") + ").", "err");
-        sess.pseudo = pseudo; SBS.set(sess); refreshAuthUI(true);
+        sess.pseudo = pseudo; sess.color = col; SBS.set(sess); refreshAuthUI(true);
         await renderProfile(); pfMsg("pf-msg-edit", "Profil enregistré ✅", "ok");
       };
       document.getElementById("pf-pass").onsubmit = async e => {
