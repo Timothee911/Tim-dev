@@ -195,6 +195,8 @@
     .step p { color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 2px; }
 
     /* ---------- Pied de page ---------- */
+    .foot-cv { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(34,228,255,.5); text-underline-offset: 3px; }
+    .foot-cv:hover { color: var(--cyan); }
     footer { border-top: 1px solid var(--line); background: rgba(7, 8, 15, 0.7); backdrop-filter: blur(10px); }
     .foot { max-width: 1180px; margin: 0 auto; padding: 28px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); }
     .foot strong { color: var(--text); font-family: "Outfit"; font-size: 1.1rem; }
@@ -403,8 +405,7 @@
     <nav>
       <a class="logo" href="#jeux" data-go="jeux">Tim<span>-dev</span></a>
       <div class="tabs">
-        <button class="tab active" data-page="jeux">🎮 <span class="tl">Mes jeux</span></button>
-        <button class="tab" data-page="cv">📄 <span class="tl">Mon CV</span></button>
+        <button class="tab active" data-page="jeux">🏠 <span class="tl">Accueil</span></button>
       </div>
       <button id="auth-btn" class="auth-btn" type="button">🔐 <span>Connexion</span></button>
     </nav>
@@ -513,7 +514,7 @@
 
   <footer>
     <div class="foot">
-      <div><span id="secret" style="cursor:default">©</span> <span id="year"></span> <strong>Timothée BERTRAND</strong> – Développeur</div>
+      <div><span id="secret" style="cursor:default">©</span> <span id="year"></span> <button type="button" class="foot-cv" data-go="cv" title="Voir mon CV">Timothée BERTRAND</button> – Développeur</div>
       <a href="https://github.com/Timothee911" target="_blank" rel="noopener">🐙 github.com/Timothee911</a>
     </div>
   </footer>
