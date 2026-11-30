@@ -765,18 +765,40 @@
     };
     let sess = SBS.get();
     const keepSession = j => { sess = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 30000, uid: j.user && j.user.id, email: j.user && j.user.email, pseudo: (j.user && j.user.user_metadata && j.user.user_metadata.pseudo) || (sess && sess.pseudo) || "", avatar: (j.user && j.user.user_metadata && j.user.user_metadata.avatar) || (sess && sess.avatar) || "", photo: (j.user && j.user.user_metadata && j.user.user_metadata.avatar_url) || (sess && sess.photo) || "" }; SBS.set(sess); return sess; };
-    async function sb(path, opt = {}, auth = true) {
+    // Renouvelle la session avec le « refresh token » ; renvoie true si c'est bon
+    async function refreshSession() {
+      if (!sess || !sess.rt) return false;
+      const r = await fetch(SB.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: sess.rt }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (r && r.ok && j.access_token) { j.user = j.user || { id: sess.uid, email: sess.email }; keepSession(j); return true; }
+      return false;
+    }
+    // La session n'existe plus sur le serveur (déconnexion sur un autre appareil, session trop ancienne…)
+    function sessionExpired() {
+      sess = null; SBS.set(null); FAVS = new Set(); refreshAuthUI();
+      if (document.getElementById("profil").classList.contains("active")) renderProfile();
+      setMode("login"); showAuth(true);
+      setMsg("auth-msg", "Ta session a expiré (tu t'es peut-être déconnecté sur un autre appareil). Reconnecte-toi.", "err");
+    }
+    async function sb(path, opt = {}, auth = true, retried = false) {
+      if (auth) {
+        // un jeu ou un autre onglet a pu renouveler (ou fermer) la session : on reprend la version enregistrée
+        const st = SBS.get();
+        if (!st && sess) { sess = null; refreshAuthUI(); }
+        else if (st && (!sess || (st.uid === sess.uid && st.at !== sess.at))) sess = st;
+      }
       const headers = Object.assign({ apikey: SB.key, "Content-Type": "application/json" }, opt.headers || {});
       if (auth && sess) {
-        if (Date.now() > sess.exp && sess.rt) {
-          const r = await fetch(SB.url + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: sess.rt }) });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok && j.access_token) { j.user = j.user || { id: sess.uid, email: sess.email }; keepSession(j); } else { sess = null; SBS.set(null); }
-        }
-        if (sess) headers.Authorization = "Bearer " + sess.at;
+        if (Date.now() > sess.exp && sess.rt && !(await refreshSession())) { sessionExpired(); return { ok: false, status: 401, j: null }; }
+        headers.Authorization = "Bearer " + sess.at;
       }
       const r = await fetch(SB.url + path, Object.assign({}, opt, { headers }));
       const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+      const code = String((j && (j.error_code || j.code || j.msg || j.message)) || "").toLowerCase();
+      if (auth && sess && !path.startsWith("/auth/v1/logout") && (r.status === 401 || (r.status === 403 && /session|jwt|token/.test(code)))) {
+        if (!retried && await refreshSession()) return sb(path, opt, auth, true);   // on réessaie une fois avec une session neuve
+        sessionExpired();
+      }
       return { ok: r.ok, status: r.status, j };
     }
     const frErr = (r, def) => {
@@ -942,7 +964,7 @@
       setMsg("auth-msg", r.ok ? "Si ce compte existe, un e-mail de réinitialisation vient d'être envoyé." : "Impossible d'envoyer l'e-mail pour l'instant.", r.ok ? "ok" : "err");
     };
     A("auth-logout").onclick = async () => {
-      try { await sb("/auth/v1/logout", { method: "POST" }); } catch (e) {}
+      try { await sb("/auth/v1/logout?scope=local", { method: "POST" }); } catch (e) {}   // déconnecte SEULEMENT cet appareil
       sess = null; SBS.set(null); FAVS = new Set();
       clearAuthForm(true); authMode = "login"; hideVerify(); setMsg("auth-msg", ""); setMsg("auth-msg2", "");
       refreshAuthUI(); showAuth(false);
@@ -984,6 +1006,12 @@
       if (retourUrl()) setMsg("auth-msg", "Connecte-toi pour retrouver et sauvegarder ta progression.", "");
     }
     checkConnexionLink(); addEventListener("hashchange", checkConnexionLink);
+    addEventListener("storage", ev => {
+      if (ev.key !== "tim_sb") return;
+      const st = SBS.get(), was = !!sess; sess = st;
+      if (!st) FAVS = new Set();
+      refreshAuthUI(); if (st && !was) loadFavs();
+    });
     refreshAuthUI(); if (sess) loadFavs();
 
     // ===== Onglet Profil =====
@@ -1178,8 +1206,8 @@
         if (pseudo.length < 2 || pseudo.length > 24) return pfMsg("pf-msg-edit", "Le pseudo doit faire entre 2 et 24 caractères.", "err");
         pfMsg("pf-msg-edit", "Enregistrement…");
         const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio, color: col } }) }).catch(() => ({ ok: false }));
-        await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo }) }).catch(() => {});
-        if (!r.ok) return pfMsg("pf-msg-edit", "Impossible d'enregistrer (erreur " + (r.status || "réseau") + ").", "err");
+        if (r.ok && sess) await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo }) }).catch(() => {});
+        if (!r.ok || !sess) return pfMsg("pf-msg-edit", r.status === 401 || r.status === 403 ? "Ta session a expiré : reconnecte-toi puis réessaie." : "Impossible d'enregistrer (erreur " + (r.status || "réseau") + ").", "err");
         sess.pseudo = pseudo; SBS.set(sess); refreshAuthUI(true);
         await renderProfile(); pfMsg("pf-msg-edit", "Profil enregistré ✅", "ok");
       };

@@ -1,6 +1,6 @@
 /*  Tim-dev : compte unique + sauvegarde en ligne pour tous les jeux
  *  Utilisation, dans la page d'un jeu (tout en haut du <head>, avant les autres scripts) :
- *    <script src="https://timothee911.github.io/Tim-dev/tim-account.js?v=1"
+ *    <script src="https://timothee911.github.io/Tim-dev/tim-account.js?v=3"
  *            data-game="nfs-game" data-prefix="nfs" data-pos="br"></script>
  *  - data-game   : nom du jeu (identifiant de sa sauvegarde)
  *  - data-prefix : début des clés localStorage à sauvegarder (séparées par des virgules)
@@ -55,12 +55,18 @@
   }
   function api(path, opt, auth) {
     opt = opt || {};
+    if (auth !== false) { var had = sess; loadSess(); if (had && !sess) { ready = false; setStatus('off'); } }   // session renouvelée ou fermée ailleurs
     var go = function () {
       var h = { apikey: SB.key, 'Content-Type': 'application/json' };
       for (var k in (opt.headers || {})) h[k] = opt.headers[k];
       if (auth !== false && sess) h.Authorization = 'Bearer ' + sess.at;
       return fetch(SB.url + path, { method: opt.method || 'GET', headers: h, body: opt.body, keepalive: !!opt.keepalive }).then(function (r) {
-        return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} return { ok: r.ok, status: r.status, j: j }; });
+        return r.text().then(function (t) {
+          var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+          var code = String((j && (j.error_code || j.code || j.msg || j.message)) || '').toLowerCase();
+          if (auth !== false && sess && (r.status === 401 || (r.status === 403 && /session|jwt|token/.test(code)))) { saveSess(null); ready = false; setStatus('off'); }   // session fermée : retour en invité
+          return { ok: r.ok, status: r.status, j: j };
+        });
       });
     };
     if (auth !== false && sess && Date.now() > sess.exp && sess.rt) {
