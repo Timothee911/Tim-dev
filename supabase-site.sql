@@ -71,3 +71,17 @@ create policy "sauvegardes : lecture"      on public.saves for select using (aut
 create policy "sauvegardes : ajout"        on public.saves for insert with check (auth.uid() = user_id);
 create policy "sauvegardes : modification" on public.saves for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select, insert, update on public.saves to authenticated;
+
+-- 6. Photos de profil : dossier « avatars » (public en lecture), chacun n'écrit que dans SON dossier
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 524288, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 524288, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+drop policy if exists "avatars : lecture"      on storage.objects;
+drop policy if exists "avatars : envoi"        on storage.objects;
+drop policy if exists "avatars : remplacement" on storage.objects;
+drop policy if exists "avatars : suppression"  on storage.objects;
+create policy "avatars : lecture"      on storage.objects for select to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "avatars : envoi"        on storage.objects for insert to authenticated with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "avatars : remplacement" on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text) with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "avatars : suppression"  on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
