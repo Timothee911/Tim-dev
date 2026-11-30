@@ -268,6 +268,7 @@
     .auth-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .2s, transform .2s; }
     .auth-btn:hover { background: rgba(34,228,255,.15); transform: translateY(-1px); }
     .auth-btn.on { border-color: var(--green); }
+    .auth-btn.here { background: var(--cyan); color: #05060d; border-color: var(--cyan); }
     @media (max-width: 640px) { .auth-btn span { display: none; } .auth-btn { padding: 9px 12px; } .auth-btn.on span { display: inline; max-width: 70px; overflow: hidden; text-overflow: ellipsis; } }
     #auth { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; background: rgba(3,3,10,.75); backdrop-filter: blur(6px); padding: 16px; }
     #auth[hidden] { display: none; }
@@ -308,6 +309,7 @@
     .pf-av.small { width: 64px; height: 64px; font-size: 1.8rem; }
     .pf-photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .auth-ph { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+    .pf-favs { display: flex; flex-wrap: wrap; gap: 8px; }
     .pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
     .pf-kpi { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
     .pf-kpi b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.7rem; }
@@ -403,7 +405,6 @@
       <div class="tabs">
         <button class="tab active" data-page="jeux">🎮 <span class="tl">Mes jeux</span></button>
         <button class="tab" data-page="cv">📄 <span class="tl">Mon CV</span></button>
-        <button class="tab" data-page="profil">🧑 <span class="tl">Profil</span></button>
       </div>
       <button id="auth-btn" class="auth-btn" type="button">🔐 <span>Connexion</span></button>
     </nav>
@@ -616,6 +617,7 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === page));
       window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("auth-btn").classList.toggle("here", page === "profil");
       if (page === "profil") renderProfile();
       if (page === "cv") setTimeout(() => document.querySelectorAll(".bar i").forEach(b => b.style.width = b.dataset.w + "%"), 150);
       else revealGames();
@@ -819,7 +821,8 @@
     }
     function showAuth(open) {
       A("auth").hidden = !open; clearAuthForm(false); if (!open) return;
-      A("auth-out").hidden = !!sess; A("auth-in").hidden = !sess;
+      if (sess) { A("auth").hidden = true; show("profil"); return; }
+      A("auth-out").hidden = false; A("auth-in").hidden = true;
       setMsg("auth-msg", ""); setMsg("auth-msg2", "");
       if (sess) {
         A("auth-who").textContent = sess.email || ""; A("auth-pseudo2").value = sess.pseudo || "";
@@ -849,7 +852,8 @@
       setShown(i, show); b.textContent = show ? "🙈" : "👁️";
       b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe"); i.focus();
     }));
-    A("auth-btn").onclick = () => showAuth(true);
+    // Connecté : le bouton du compte ouvre la page Profil (plus de petite fenêtre « Mon compte »)
+    A("auth-btn").onclick = () => { if (sess) { showAuth(false); show("profil"); } else showAuth(true); };
     A("auth-x").onclick = () => showAuth(false);
     A("auth").addEventListener("click", e => { if (e.target === A("auth")) showAuth(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !A("auth").hidden) showAuth(false); });
@@ -874,7 +878,7 @@
           keepSession(r.j); clearAuthForm(true);
           // Crée ou met à jour le profil dans la base de données
           await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
-          await loadFavs(); showAuth(true); setMsg("auth-msg2", "Connecté ✅", "ok");
+          await loadFavs(); showAuth(false); if (!retourUrl()) show("profil");
           if (goBack()) return;
         } else if (authMode === "signup" && r.j && Array.isArray(r.j.identities) && r.j.identities.length === 0) {
           // Supabase répond « ok » sans rien envoyer quand l'adresse a déjà un compte
@@ -898,7 +902,7 @@
     async function finishLogin(j, pseudo) {
       keepSession(j); clearAuthForm(true);
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: pseudo || sess.pseudo || null }) }).catch(() => {});
-      await loadFavs(); hideVerify(); showAuth(true); setMsg("auth-msg2", "Compte confirmé, tu es connecté ✅", "ok");
+      await loadFavs(); hideVerify(); showAuth(false); if (!retourUrl()) show("profil");
       return goBack();
     }
     A("auth-code-form").addEventListener("submit", async e => {
@@ -929,7 +933,7 @@
       if (!u) return;
       keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600, user: u });
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: sess.pseudo || null }) }).catch(() => {});
-      await loadFavs(); showAuth(true); setMsg("auth-msg2", "Adresse confirmée, tu es connecté ✅", "ok");
+      await loadFavs(); showAuth(false); show("profil");
     }
     fromEmailLink(); addEventListener("hashchange", fromEmailLink);
     A("auth-forgot").onclick = async () => {
@@ -1105,6 +1109,7 @@
             <div class="acts"><a class="pf-btn main" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">▶ Jouer</a>
             ${has ? `<button class="pf-btn danger" data-reset="${gid(j)}" data-name="${esc(j.nom)}">🗑 Effacer</button>` : ""}</div></div>`;
         }).join("")}</div><p class="pf-msg" id="pf-msg-games"></p></div>
+        <div class="pf-card"><h3>♥ Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>
         <div class="pf-card"><h3>🏅 Mes succès (${got}/${bd.length})</h3><div class="pf-badges">${bd.map(b => `<div class="pf-badge ${b[3] ? "" : "off"}"><i>${b[0]}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join("")}</div></div>
         <div class="pf-card"><h3>✏️ Modifier mon profil</h3>
           <form class="pf-form" id="pf-edit">
