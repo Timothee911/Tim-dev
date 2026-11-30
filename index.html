@@ -544,7 +544,7 @@
       },
       {
         nom: "Galactic Casino", emoji: "🎰", image: "img/galactic-casino.jpg", glow: "61, 255, 154",
-        lien: "galactic-casino", tags: ["5 mini-jeux", "Boutique", "Sans vrai argent"],
+        lien: "galactic-casino", tags: ["14 mini-jeux", "Succès et classement", "Sans vrai argent"],
         texte: "Un casino spatial avec des crédits virtuels (aucun vrai argent !). 5 jeux : Crash, Mines, Canyon (pilote avec les flèches), Pile ou face et Dés. Gagne des crédits et dépense-les dans la boutique : thèmes, badges et Boost VIP."
       },
       {"nom": "Échecs à trois dimensions", "emoji": "♟️", "image": "img/echecs-3d.jpg", "glow": "40, 190, 200", "lien": "echecs-a-trois-dimensions", "tags": ["3D", "Échecs", "Multijoueur"], "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.", "visible": true, "nouveau": false}
@@ -1053,7 +1053,7 @@
     const GAME_STATS = {
       "stormdrop": d => { const p = pj(d["stormdrop-profile"]); if (!p) return []; const c = p.career || {}; return [`Niveau ${p.level}`, `💎 ${nfmt(p.eclats)} Éclats`, `${c.matches || 0} parties`, `🏆 ${c.wins || 0} victoires`, `🎯 ${c.kills || 0} éliminations`]; },
       "nfs-game": d => [d.nfsLvl && `Niveau ${d.nfsLvl}`, d.nfsSP && `⭐ ${nfmt(d.nfsSP)} SP`, (pj(d.nfsCarsOwned) || []).length && `🚗 ${(pj(d.nfsCarsOwned) || []).length} voitures`],
-      "galactic-casino": d => [d.gc_bal && `💰 ${nfmt(d.gc_bal)} crédits`, d.gc_canyon_best && `🏜️ Record Canyon : ${nfmt(d.gc_canyon_best)}`, (pj(d.gc_stats) || {}).h && `${pj(d.gc_stats).h.length} mises jouées`],
+      "galactic-casino": d => { const g = pj(d.gc_prog) || {}; return [g.lvl && `Niveau ${g.lvl}`, d.gc_bal && `💰 ${nfmt(d.gc_bal)} crédits`, Array.isArray(g.ach) && `🏅 ${g.ach.length} succès sur 19`, g.bestWin && `🏆 Meilleur gain : +${nfmt(g.bestWin)}`, g.bestMult && `✨ Record : x${nfmt(g.bestMult)}`, g.rounds && `${nfmt(g.rounds)} manches jouées`]; },
       "survival-battle": d => [d.survivalXP && `${nfmt(d.survivalXP)} XP`, d.survivalMoney && `💰 ${nfmt(d.survivalMoney)} V-Bucks`, d.maxDim && `🌍 Dimension ${d.maxDim}`],
       "echecs-a-trois-dimensions": d => { const p = pj(d["c3d-players"]), g = pj(d["c3d-games"]); return [p && p.w && `♟️ ELO ${p.w.elo}`, Array.isArray(g) && `${g.length} parties`]; }
     };

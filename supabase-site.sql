@@ -85,3 +85,34 @@ create policy "avatars : lecture"      on storage.objects for select to authenti
 create policy "avatars : envoi"        on storage.objects for insert to authenticated with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "avatars : remplacement" on storage.objects for update to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text) with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "avatars : suppression"  on storage.objects for delete to authenticated using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 7. Classement de Galactic Casino
+--    Lu dans les sauvegardes en ligne : seuls le pseudo et les records du casino sortent, rien d'autre.
+create or replace function public.try_jsonb(t text) returns jsonb language plpgsql immutable as $$
+begin return t::jsonb; exception when others then return null; end $$;
+
+create or replace function public.galactic_leaderboard(p_sort text default 'win', p_limit int default 20)
+returns table(rang bigint, pseudo text, meilleur_gain numeric, meilleur_mult numeric, niveau int, succes int, moi boolean)
+language sql stable security definer set search_path = public
+as $$
+  with g as (
+    select sv.user_id, public.try_jsonb(sv.data->>'gc_prog') j
+    from public.saves sv where sv.game = 'galactic-casino'
+  ), v as (
+    select user_id,
+      least(case when jsonb_typeof(j->'bestWin')  = 'number' then (j->>'bestWin')::numeric  else 0 end, 1e9) w,
+      least(case when jsonb_typeof(j->'bestMult') = 'number' then (j->>'bestMult')::numeric else 0 end, 1e7) m,
+      least(case when jsonb_typeof(j->'lvl')      = 'number' then (j->>'lvl')::numeric      else 1 end, 10000)::int l,
+      case when jsonb_typeof(j->'ach') = 'array' then jsonb_array_length(j->'ach') else 0 end a,
+      case when jsonb_typeof(j->'rounds') = 'number' then (j->>'rounds')::numeric else 0 end r
+    from g where j is not null
+  )
+  select row_number() over (order by case p_sort when 'mult' then v.m when 'level' then v.l::numeric when 'ach' then v.a::numeric else v.w end desc, v.r desc),
+         coalesce(nullif(p.pseudo, ''), 'Joueur'), round(v.w, 2), round(v.m, 2), v.l, v.a, v.user_id = auth.uid()
+  from v left join public.profiles p on p.id = v.user_id
+  where v.r > 0
+  order by 1
+  limit least(greatest(coalesce(p_limit, 20), 1), 50);
+$$;
+revoke all on function public.galactic_leaderboard(text, int) from public;
+grant execute on function public.galactic_leaderboard(text, int) to anon, authenticated;

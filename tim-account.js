@@ -245,5 +245,6 @@
   if (sess) initialSync();      // démarre tout de suite : la sauvegarde en ligne est appliquée avant que le jeu ne charge sa progression
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.TimAccount = { session: function () { return sess; }, saveNow: function () { ready = true; return push(false, true); }, game: GAME };
+  window.TimAccount = { session: function () { return sess; }, saveNow: function () { ready = true; return push(false, true); }, game: GAME,
+    rpc: function (name, args) { return api('/rest/v1/rpc/' + encodeURIComponent(name), { method: 'POST', body: JSON.stringify(args || {}) }); } };
 })();
