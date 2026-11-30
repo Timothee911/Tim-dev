@@ -198,7 +198,7 @@
     .foot-cv { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(34,228,255,.5); text-underline-offset: 3px; }
     .foot-cv:hover { color: var(--cyan); }
     footer { border-top: 1px solid var(--line); background: rgba(7, 8, 15, 0.7); backdrop-filter: blur(10px); }
-    .foot { max-width: 1180px; margin: 0 auto; padding: 28px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); }
+    .foot { max-width: 1180px; margin: 0 auto; padding: 28px 16px; display: flex; justify-content: center; text-align: center; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); }
     .foot strong { color: var(--text); font-family: "Outfit"; font-size: 1.1rem; }
     .foot a { color: var(--muted); text-decoration: none; }
     .foot a:hover { color: var(--cyan); }
@@ -420,7 +420,6 @@
         <p>J'ai 15 ans et je crée <span class="typed" id="typed"></span><br>Tous mes jeux se jouent directement dans ton navigateur, sans rien installer.</p>
         <div class="hero-cta">
           <a class="btn btn-play" href="#liste">🎮 Voir mes jeux</a>
-          <button class="btn btn-ghost" data-go="cv">👤 Qui suis-je ?</button>
         </div>
         <div class="stats">
           <div class="stat"><b class="grad" data-count="5">0</b><span>jeux créés</span></div>
@@ -515,7 +514,6 @@
   <footer>
     <div class="foot">
       <div><span id="secret" style="cursor:default">©</span> <span id="year"></span> <button type="button" class="foot-cv" data-go="cv" title="Voir mon CV">Timothée BERTRAND</button> – Développeur</div>
-      <a href="https://github.com/Timothee911" target="_blank" rel="noopener">🐙 github.com/Timothee911</a>
     </div>
   </footer>
 
