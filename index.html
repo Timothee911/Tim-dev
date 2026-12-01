@@ -887,8 +887,8 @@
       setShown(i, show); b.textContent = show ? "🙈" : "👁️";
       b.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe"); i.focus();
     }));
-    // Connecté : le bouton du compte ouvre la page Profil (plus de petite fenêtre « Mon compte »)
-    A("auth-btn").onclick = () => { if (sess) { showAuth(false); show("profil"); } else showAuth(true); };
+    // Connecté ou non : le bouton du haut ouvre toujours la page Profil (déconnecté, elle propose de se connecter)
+    A("auth-btn").onclick = () => { showAuth(false); show("profil"); };
     A("auth-x").onclick = () => showAuth(false);
     A("auth").addEventListener("click", e => { if (e.target === A("auth")) showAuth(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !A("auth").hidden) showAuth(false); });
