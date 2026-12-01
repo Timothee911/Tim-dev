@@ -348,6 +348,8 @@
     .pf-pick button.on { border-color: var(--cyan); background: rgba(34,228,255,.15); }
     :root { --av-base: #22e4ff; }   /* couleur de base des avatars sans photo (la même pour tout le monde) */
     .pf-pick.colors button { border-radius: 50%; }
+    .pf-pick.colors .no-ring { background: transparent; border: 2px dashed rgba(255,255,255,.45); position: relative; }
+    .pf-pick.colors .no-ring::after { content: ""; position: absolute; left: 50%; top: 12%; bottom: 12%; width: 2px; background: #ff7a9a; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
     .pf-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .pf-badge { border-radius: 14px; padding: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); text-align: center; }
     .pf-badge i { font-style: normal; font-size: 1.8rem; display: block; }
@@ -829,7 +831,7 @@
     };
     const A = id => document.getElementById(id);
     // Contour de l'avatar choisi par le joueur (seulement une vraie couleur #rrggbb)
-    const ringCss = c => /^#[0-9a-f]{6}$/i.test(c || "") ? "--ring:" + c : "";
+    const ringCss = c => c === "none" ? "--ring:transparent" : /^#[0-9a-f]{6}$/i.test(c || "") ? "--ring:" + c : "";
     const setMsg = (id, t, c) => { const e = A(id); e.textContent = t || ""; e.className = "auth-msg" + (c ? " " + c : ""); };
     let authMode = "login";
 
@@ -1137,7 +1139,7 @@
       const d = await loadProfileData();
       if (!d) return renderProfile();
       PF = d;
-      const m = d.meta, pseudo = m.pseudo || sess.pseudo || (sess.email || "").split("@")[0], photo = m.avatar_url || "", col = /^#[0-9a-f]{6}$/i.test(m.color || "") ? m.color : "";
+      const m = d.meta, pseudo = m.pseudo || sess.pseudo || (sess.email || "").split("@")[0], photo = m.avatar_url || "", col = /^(#[0-9a-f]{6}|none)$/i.test(m.color || "") ? m.color : "";
       const visible = jeux.filter(j => j.visible !== false);
       const played = visible.filter(j => d.saves[gid(j)] && Object.keys(d.saves[gid(j)].data || {}).length);
       const [rk, pct] = rank(played.length, visible.length);
@@ -1166,7 +1168,7 @@
           <form class="pf-form" id="pf-edit" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
             <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
             <label>Contour de l'avatar</label>
-            <div class="pf-pick colors" id="pf-cols">${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Contour ${c}"></button>`).join("")}</div>
+            <div class="pf-pick colors" id="pf-cols"><button type="button" data-col="none" class="no-ring ${col === "none" ? "on" : ""}" title="Sans contour" aria-label="Sans contour"></button>${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Contour ${c}"></button>`).join("")}</div>
             <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
             <p class="pf-msg" id="pf-msg-edit"></p>
           </form></div>
@@ -1207,7 +1209,7 @@
     }
 
     function bindProfile(d) {
-      let col = /^#[0-9a-f]{6}$/i.test(d.meta.color || "") ? d.meta.color : "";
+      let col = /^(#[0-9a-f]{6}|none)$/i.test(d.meta.color || "") ? d.meta.color : "";
       const photoMsg = (t, c) => pfMsg("pf-msg-photo", t, c);
       const saveMeta = async data => { const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data }) }).catch(() => ({ ok: false })); return r.ok; };
       document.getElementById("pf-file").onchange = async e => {
@@ -1239,7 +1241,7 @@
         await saveMeta({ avatar_url: "" });
         sess.photo = ""; SBS.set(sess); refreshAuthUI(true); await renderProfile(); pfMsg("pf-msg-photo", "Photo retirée.", "ok");
       };
-      document.getElementById("pf-cols").onclick = e => { const b = e.target.closest("[data-col]"); if (!b) return; col = b.dataset.col; document.querySelectorAll("#pf-cols button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".pf-av").forEach(x => x.style.setProperty("--ring", col)); };
+      document.getElementById("pf-cols").onclick = e => { const b = e.target.closest("[data-col]"); if (!b) return; col = b.dataset.col; document.querySelectorAll("#pf-cols button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".pf-av").forEach(x => x.style.setProperty("--ring", col === "none" ? "transparent" : col)); };
       document.getElementById("pf-edit").onsubmit = async e => {
         e.preventDefault();
         const pseudo = document.getElementById("pf-pseudo").value.trim();
