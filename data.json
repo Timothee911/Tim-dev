@@ -11,7 +11,7 @@
         "Battle royale",
         "Solo · Duo · Escouade"
       ],
-      "texte": "Un battle royale en 3D façon Fortnite, jouable directement dans le navigateur ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme.",
+      "texte": "Un battle royale en 3D, jouable directement dans le navigateur ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme.",
       "visible": true,
       "nouveau": false
     },
@@ -78,8 +78,8 @@
   ],
   "banner": {
     "on": false,
-    "emoji": "📢",
-    "text": ""
+    "text": "",
+    "emoji": "📢"
   },
   "maintenance": {
     "on": false,
