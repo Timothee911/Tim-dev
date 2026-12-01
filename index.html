@@ -1362,7 +1362,7 @@
         $("a-dash").innerHTML = vault.html;
         $("a-login").style.display = "none"; $("a-dash").style.display = "";
         const getData = () => JSON.parse(JSON.stringify({ games: jeux, banner: SITE.banner, maintenance: SITE.maintenance, gc: SITE.gc }));
-        const load = new Function("return " + vault.js)()({ $, mobile, leave, getData, apply: applyData, esc, sbRpc: (fn) => fetch(SB.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: "{}" }).then(r => r.ok ? r.json() : null).catch(() => null) });
+        const load = new Function("return " + vault.js)()({ $, mobile, leave, getData, apply: applyData, esc, sbRpc: (fn) => fetch(SB.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: "{}" }).then(r => r.ok ? r.json() : null).catch(() => null), sbAuth: (fn, args) => sb("/rest/v1/rpc/" + fn, { method: "POST", body: JSON.stringify(args || {}) }) });
         load();
         sb("/rest/v1/rpc/admin_journal", { method: "POST", body: "{}" }).then(r => {
           if (!r.ok || !Array.isArray(r.j) || $("a-dash").style.display === "none") return;
