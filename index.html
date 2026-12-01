@@ -1136,6 +1136,20 @@
       const since = d.user.created_at ? new Date(d.user.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—";
       const last = d.user.last_sign_in_at ? new Date(d.user.last_sign_in_at).toLocaleString("fr-FR") : "—";
       box.innerHTML = `
+        <div class="pf-card"><h3>✏️ Modifier mon profil</h3>
+          <form class="pf-form" id="pf-edit">
+            <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
+            <label>Bio (140 caractères)<textarea id="pf-bio" maxlength="140" placeholder="Ex : fan de jeux de course et de stratégie">${esc(m.bio || "")}</textarea></label>
+            <label>Photo de profil</label>
+            <div class="pf-photo"><div class="pf-av small" id="pf-av2" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pf-btn" style="cursor:pointer;color:var(--text)">📷 ${photo ? "Changer la photo" : "Choisir une photo"}<input type="file" id="pf-file" accept="image/*" hidden></label>
+              ${photo ? '<button type="button" class="pf-btn danger" id="pf-nophoto">Retirer la photo</button>' : ""}</div></div>
+            <p class="pf-msg" id="pf-msg-photo"></p>
+            <label>Couleur (fond de l'avatar sans photo)</label>
+            <div class="pf-pick colors" id="pf-cols">${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>
+            <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
+            <p class="pf-msg" id="pf-msg-edit"></p>
+          </form></div>
         <div class="pf-card">
           <div class="pf-hero">
             <div class="pf-av" id="pf-av" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
@@ -1165,20 +1179,6 @@
         }).join("")}</div><p class="pf-msg" id="pf-msg-games"></p></div>
         <div class="pf-card"><h3>♥ Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>
         <div class="pf-card"><h3>🏅 Mes succès (${got}/${bd.length})</h3><div class="pf-badges">${bd.map(b => `<div class="pf-badge ${b[3] ? "" : "off"}"><i>${b[0]}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join("")}</div></div>
-        <div class="pf-card"><h3>✏️ Modifier mon profil</h3>
-          <form class="pf-form" id="pf-edit">
-            <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
-            <label>Bio (140 caractères)<textarea id="pf-bio" maxlength="140" placeholder="Ex : fan de jeux de course et de stratégie">${esc(m.bio || "")}</textarea></label>
-            <label>Photo de profil</label>
-            <div class="pf-photo"><div class="pf-av small" id="pf-av2" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pf-btn" style="cursor:pointer;color:var(--text)">📷 ${photo ? "Changer la photo" : "Choisir une photo"}<input type="file" id="pf-file" accept="image/*" hidden></label>
-              ${photo ? '<button type="button" class="pf-btn danger" id="pf-nophoto">Retirer la photo</button>' : ""}</div></div>
-            <p class="pf-msg" id="pf-msg-photo"></p>
-            <label>Couleur (fond de l'avatar sans photo)</label>
-            <div class="pf-pick colors" id="pf-cols">${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>
-            <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
-            <p class="pf-msg" id="pf-msg-edit"></p>
-          </form></div>
         <div class="pf-row">
           <div class="pf-card"><h3>🔒 Changer de mot de passe</h3>
             <form class="pf-form" id="pf-pass" autocomplete="off">
