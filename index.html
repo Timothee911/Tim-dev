@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sécurité : le site ne peut charger / contacter QUE ces adresses (bloque l'envoi de données vers un site pirate) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://gpeuehflunscjwowkyma.supabase.co https://*.goatcounter.com; connect-src 'self' https://gpeuehflunscjwowkyma.supabase.co https://api.github.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script>if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = "none"; }</script>
   <title>Tim-dev – Les jeux de Timothée</title>
   <meta name="description" content="Tous les jeux créés par Timothée BERTRAND, jeune développeur de 15 ans : StormDrop, NFS Dubai Ultimate, Galactic Casino, Survival Battle et Échecs à trois dimensions.">
   <meta property="og:title" content="Tim-dev – Les jeux de Timothée">
@@ -956,8 +960,14 @@
     A("auth-vback").onclick = hideVerify;
     // Si l'e-mail contient un LIEN de confirmation : on arrive ici avec la session dans l'adresse (#access_token=…)
     async function fromEmailLink() {
+      if (/(^#|&)error=/.test(location.hash)) {   // lien expiré ou déjà utilisé
+        history.replaceState(null, "", location.pathname + location.search);
+        setMode("login"); showAuth(true);
+        return setMsg("auth-msg", "Ce lien a expiré ou a déjà servi. Redemande-en un (« Mot de passe oublié » ou « Renvoyer le code »).", "err");
+      }
       if (!/access_token=/.test(location.hash)) return;
       const h = new URLSearchParams(location.hash.slice(1));
+      const recovery = h.get("type") === "recovery";
       history.replaceState(null, "", location.pathname + location.search);
       if (!h.get("access_token")) return;
       const u = await fetch(SB.url + "/auth/v1/user", { headers: { apikey: SB.key, Authorization: "Bearer " + h.get("access_token") } }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -965,12 +975,18 @@
       keepSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_in: +h.get("expires_in") || 3600, user: u });
       await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo: sess.pseudo || null }) }).catch(() => {});
       await loadFavs(); showAuth(false); show("profil");
+      if (recovery) {   // lien « mot de passe oublié » : on amène directement au changement de mot de passe
+        for (let i = 0; i < 40 && !document.getElementById("pf-p1"); i++) await new Promise(r => setTimeout(r, 150));
+        const p1 = document.getElementById("pf-p1"); if (!p1) return;
+        p1.scrollIntoView({ behavior: "smooth", block: "center" }); p1.focus();
+        pfMsg("pf-msg-pass", "Choisis ton nouveau mot de passe ci-dessus.", "ok");
+      }
     }
     fromEmailLink(); addEventListener("hashchange", fromEmailLink);
     A("auth-forgot").onclick = async () => {
       const email = A("auth-email").value.trim();
       if (!email) return setMsg("auth-msg", "Écris d'abord ton e-mail ci-dessus.", "err");
-      const r = await sb("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email }) }, false).catch(() => ({ ok: false }));
+      const r = await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify({ email }) }, false).catch(() => ({ ok: false }));
       setMsg("auth-msg", r.ok ? "Si ce compte existe, un e-mail de réinitialisation vient d'être envoyé." : "Impossible d'envoyer l'e-mail pour l'instant.", r.ok ? "ok" : "err");
     };
     A("auth-logout").onclick = async () => {
@@ -1274,6 +1290,7 @@
     // Ouvre directement le CV si l'adresse finit par #cv
     if (location.hash === "#cv") show("cv");
     if (location.hash === "#profil") setTimeout(() => show("profil"), 0);
+    addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["cv", "profil", "jeux"].includes(h) && !document.getElementById(h).classList.contains("active")) show(h); });
     document.getElementById("year").textContent = new Date().getFullYear();
   
 
