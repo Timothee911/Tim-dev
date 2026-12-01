@@ -313,7 +313,14 @@
     .pf-rank { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .82rem; background: linear-gradient(90deg, var(--cyan), var(--pink)); color: #05060d; }
     .pf-av { overflow: hidden; font-family: 'Outfit', sans-serif; font-weight: 800; color: #05060d; } .pf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pf-av.small { width: 64px; height: 64px; font-size: 1.8rem; }
-    .pf-photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .pf-avwrap { position: relative; flex: none; }
+    .pf-plus { position: absolute; right: -2px; bottom: -2px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #12142a; background: var(--cyan); color: #05060d; font: 800 1.3rem/1 'Outfit', sans-serif; display: grid; place-items: center; cursor: pointer; padding: 0 0 2px; transition: transform .2s; }
+    .pf-plus:hover, .pf-plus[aria-expanded="true"] { transform: scale(1.12); }
+    .pf-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; min-width: 200px; display: grid; gap: 4px; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: #14162b; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+    .pf-menu[hidden] { display: none; }
+    .pf-menu label, .pf-menu button { display: block; text-align: left; padding: 10px 12px; border-radius: 10px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pf-menu label:hover, .pf-menu button:hover { background: rgba(255,255,255,.08); }
+    .pf-menu .danger { color: #ff7a9a; }
     .auth-ph { width: 30px; height: 30px; margin: -5px 0 -5px -6px; border-radius: 50%; object-fit: cover; vertical-align: middle; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
     .auth-ph.ini { display: inline-grid; place-items: center; font-style: normal; font-weight: 800; font-size: .9rem; color: #05060d; }
     .pf-favs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1138,7 +1145,14 @@
       box.innerHTML = `
         <div class="pf-card">
           <div class="pf-hero">
-            <div class="pf-av" id="pf-av" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
+            <div class="pf-avwrap">
+              <div class="pf-av" id="pf-av" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
+              <button type="button" class="pf-plus" id="pf-plus" aria-label="Changer la photo de profil" aria-haspopup="true" aria-expanded="false">+</button>
+              <div class="pf-menu" id="pf-menu" hidden>
+                <label>📷 ${photo ? "Changer la photo" : "Choisir une photo"}<input type="file" id="pf-file" accept="image/*" hidden></label>
+                ${photo ? '<button type="button" class="danger" id="pf-nophoto">🗑 Retirer la photo</button>' : ""}
+              </div>
+            </div>
             <div style="flex:1;min-width:200px">
               <div class="pf-name">${esc(pseudo)}</div>
               <div class="pf-sub">${esc(d.user.email || "")} · membre depuis le ${esc(since)}</div>
@@ -1147,14 +1161,10 @@
               <div class="pf-progress" title="Jeux joués"><i style="width:${pct}%"></i></div>
             </div>
           </div>
+          <p class="pf-msg" id="pf-msg-photo"></p>
           <form class="pf-form" id="pf-edit" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
             <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
             <label>Bio (140 caractères)<textarea id="pf-bio" maxlength="140" placeholder="Ex : fan de jeux de course et de stratégie">${esc(m.bio || "")}</textarea></label>
-            <label>Photo de profil</label>
-            <div class="pf-photo"><div class="pf-av small" id="pf-av2" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pf-btn" style="cursor:pointer;color:var(--text)">📷 ${photo ? "Changer la photo" : "Choisir une photo"}<input type="file" id="pf-file" accept="image/*" hidden></label>
-              ${photo ? '<button type="button" class="pf-btn danger" id="pf-nophoto">Retirer la photo</button>' : ""}</div></div>
-            <p class="pf-msg" id="pf-msg-photo"></p>
             <label>Couleur (fond de l'avatar sans photo)</label>
             <div class="pf-pick colors" id="pf-cols">${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>
             <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
@@ -1217,6 +1227,11 @@
           await renderProfile(); pfMsg("pf-msg-photo", "Photo de profil enregistrée ✅", "ok");
         } catch (err) { photoMsg("Impossible de lire cette image.", "err"); }
       };
+      const plus = document.getElementById("pf-plus"), menu = document.getElementById("pf-menu");
+      const setMenu = open => { menu.hidden = !open; plus.setAttribute("aria-expanded", open); };
+      plus.onclick = e => { e.stopPropagation(); setMenu(menu.hidden); };
+      menu.addEventListener("click", e => { if (e.target.closest("button, label")) setTimeout(() => setMenu(false), 0); });
+      if (!window.__pfMenuClose) { window.__pfMenuClose = true; document.addEventListener("click", e => { const m = document.getElementById("pf-menu"); if (m && !m.hidden && !e.target.closest(".pf-avwrap")) { m.hidden = true; document.getElementById("pf-plus").setAttribute("aria-expanded", false); } }); document.addEventListener("keydown", e => { const m = document.getElementById("pf-menu"); if (e.key === "Escape" && m && !m.hidden) { m.hidden = true; document.getElementById("pf-plus").setAttribute("aria-expanded", false); } }); }
       const np = document.getElementById("pf-nophoto");
       if (np) np.onclick = async () => {
         if (!confirm("Retirer ta photo de profil ?")) return;
