@@ -309,7 +309,6 @@
     .pf-av { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 3rem; flex: none; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.4); }
     .pf-name { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.1; word-break: break-word; }
     .pf-sub { color: var(--muted); font-size: .9rem; margin-top: 4px; }
-    .pf-bio { margin-top: 8px; color: #d6d9f2; }
     .pf-rank { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .82rem; background: linear-gradient(90deg, var(--cyan), var(--pink)); color: #05060d; }
     .pf-av { overflow: hidden; font-family: 'Outfit', sans-serif; font-weight: 800; color: #05060d; } .pf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pf-av.small { width: 64px; height: 64px; font-size: 1.8rem; }
@@ -1106,7 +1105,7 @@
       const sd = d.saves["stormdrop"] ? pj((d.saves["stormdrop"].data || {})["stormdrop-profile"]) : null;
       return [
         ["🎉", "Bienvenue", "Créer son compte", true],
-        ["🎨", "Stylé", "Mettre une photo de profil ou écrire une bio", !!(d.meta.avatar_url || d.meta.bio)],
+        ["🎨", "Stylé", "Mettre une photo de profil", !!d.meta.avatar_url],
         ["♥", "Coup de cœur", "Mettre un jeu en favori", FAVS.size >= 1],
         ["💖", "Collectionneur", "3 jeux en favori", FAVS.size >= 3],
         ["🎮", "Premier pas", "Jouer à un jeu connecté", played >= 1],
@@ -1156,7 +1155,6 @@
             <div style="flex:1;min-width:200px">
               <div class="pf-name">${esc(pseudo)}</div>
               <div class="pf-sub">${esc(d.user.email || "")} · membre depuis le ${esc(since)}</div>
-              ${m.bio ? `<div class="pf-bio">${esc(m.bio)}</div>` : ""}
               <span class="pf-rank">🏅 ${rk}</span>
               <div class="pf-progress" title="Jeux joués"><i style="width:${pct}%"></i></div>
             </div>
@@ -1164,7 +1162,6 @@
           <p class="pf-msg" id="pf-msg-photo"></p>
           <form class="pf-form" id="pf-edit" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
             <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
-            <label>Bio (140 caractères)<textarea id="pf-bio" maxlength="140" placeholder="Ex : fan de jeux de course et de stratégie">${esc(m.bio || "")}</textarea></label>
             <label>Couleur (fond de l'avatar sans photo)</label>
             <div class="pf-pick colors" id="pf-cols">${PF_COLORS.map(c => `<button type="button" data-col="${c}" class="${c === col ? "on" : ""}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>
             <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
@@ -1242,10 +1239,10 @@
       document.getElementById("pf-cols").onclick = e => { const b = e.target.closest("[data-col]"); if (!b) return; col = b.dataset.col; document.querySelectorAll("#pf-cols button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".pf-av").forEach(x => x.style.background = col); };
       document.getElementById("pf-edit").onsubmit = async e => {
         e.preventDefault();
-        const pseudo = document.getElementById("pf-pseudo").value.trim(), bio = document.getElementById("pf-bio").value.trim().slice(0, 140);
+        const pseudo = document.getElementById("pf-pseudo").value.trim();
         if (pseudo.length < 2 || pseudo.length > 24) return pfMsg("pf-msg-edit", "Le pseudo doit faire entre 2 et 24 caractères.", "err");
         pfMsg("pf-msg-edit", "Enregistrement…");
-        const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio, color: col } }) }).catch(() => ({ ok: false }));
+        const r = await sb("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { pseudo, bio: null, color: col } }) }).catch(() => ({ ok: false }));
         if (r.ok && sess) await sb("/rest/v1/profiles?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: sess.uid, pseudo }) }).catch(() => {});
         if (!r.ok || !sess) return pfMsg("pf-msg-edit", r.status === 401 || r.status === 403 ? "Ta session a expiré : reconnecte-toi puis réessaie." : "Impossible d'enregistrer (erreur " + (r.status || "réseau") + ").", "err");
         sess.pseudo = pseudo; sess.color = col; SBS.set(sess); refreshAuthUI(true);
@@ -1263,7 +1260,7 @@
       };
       document.getElementById("pf-export").onclick = async () => {
         const fav = [...FAVS];
-        const out = { compte: { email: d.user.email, pseudo: d.meta.pseudo, bio: d.meta.bio, photo: d.meta.avatar_url || null, cree_le: d.user.created_at }, favoris: fav, sauvegardes: d.saves };
+        const out = { compte: { email: d.user.email, pseudo: d.meta.pseudo, photo: d.meta.avatar_url || null, cree_le: d.user.created_at }, favoris: fav, sauvegardes: d.saves };
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "mes-donnees-tim-dev.json"; a.click();
         pfMsg("pf-msg-acc", "Fichier téléchargé.", "ok");
       };
