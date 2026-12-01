@@ -1136,8 +1136,18 @@
       const since = d.user.created_at ? new Date(d.user.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—";
       const last = d.user.last_sign_in_at ? new Date(d.user.last_sign_in_at).toLocaleString("fr-FR") : "—";
       box.innerHTML = `
-        <div class="pf-card"><h3>✏️ Modifier mon profil</h3>
-          <form class="pf-form" id="pf-edit">
+        <div class="pf-card">
+          <div class="pf-hero">
+            <div class="pf-av" id="pf-av" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
+            <div style="flex:1;min-width:200px">
+              <div class="pf-name">${esc(pseudo)}</div>
+              <div class="pf-sub">${esc(d.user.email || "")} · membre depuis le ${esc(since)}</div>
+              ${m.bio ? `<div class="pf-bio">${esc(m.bio)}</div>` : ""}
+              <span class="pf-rank">🏅 ${rk}</span>
+              <div class="pf-progress" title="Jeux joués"><i style="width:${pct}%"></i></div>
+            </div>
+          </div>
+          <form class="pf-form" id="pf-edit" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
             <label>Pseudo<input id="pf-pseudo" maxlength="24" value="${esc(pseudo)}"></label>
             <label>Bio (140 caractères)<textarea id="pf-bio" maxlength="140" placeholder="Ex : fan de jeux de course et de stratégie">${esc(m.bio || "")}</textarea></label>
             <label>Photo de profil</label>
@@ -1150,18 +1160,6 @@
             <div><button class="pf-btn main" type="submit">💾 Enregistrer</button></div>
             <p class="pf-msg" id="pf-msg-edit"></p>
           </form></div>
-        <div class="pf-card">
-          <div class="pf-hero">
-            <div class="pf-av" id="pf-av" style="background:${col}">${avatarHTML(photo, pseudo)}</div>
-            <div style="flex:1;min-width:200px">
-              <div class="pf-name">${esc(pseudo)}</div>
-              <div class="pf-sub">${esc(d.user.email || "")} · membre depuis le ${esc(since)}</div>
-              ${m.bio ? `<div class="pf-bio">${esc(m.bio)}</div>` : ""}
-              <span class="pf-rank">🏅 ${rk}</span>
-              <div class="pf-progress" title="Jeux joués"><i style="width:${pct}%"></i></div>
-            </div>
-          </div>
-        </div>
         <div class="pf-kpis">
           <div class="pf-kpi"><b>${played.length}/${visible.length}</b><span>jeux joués</span></div>
           <div class="pf-kpi"><b>${FAVS.size}</b><span>favoris</span></div>
