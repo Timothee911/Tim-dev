@@ -623,7 +623,7 @@ begin
       ev := public.gc__finish(r.id, u, 0, extra);
       return jsonb_build_object('pay', 0, 'w', public.gc__pub(u), 'ev', ev);
     end if;
-    sc := round(greatest(1, least(coalesce(public.try_num(p_arg->>'score'), 1), 1 + 0.3 * el + 0.1 * orbs, 10))::numeric, 2);
+    sc := round(greatest(0.4, least(coalesce(public.try_num(p_arg->>'score'), 0.4), 0.4 + 0.3 * el + 0.1 * orbs, 10))::numeric, 2);  -- la cote part de 0.40x
     pay := round(r.bet * sc * boost, 2);
     ev := public.gc__finish(r.id, u, pay, extra);
     return jsonb_build_object('score', sc, 'pay', pay, 'w', public.gc__pub(u), 'ev', ev);
