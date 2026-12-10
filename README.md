@@ -11,6 +11,7 @@ Le site de Timothée BERTRAND, jeune développeur : tous mes jeux, leurs explica
 - 👾 **Jeu 2D mystère** : bientôt
 - 🏰 **Crown & Stone** : construis ton château médiéval en 3D
 - 🛡️ **Défense de base** : tower defense 2D, dans le dossier `defense-de-base/`
+- 🚓 **Cavale** : course-poursuite 3D contre la police, dans le dossier `cavale/`
 
 ## Ajouter un jeu
 Dans `index.html`, modifier la liste `jeux` (passer `dispo: true` quand un jeu est en ligne).
