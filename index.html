@@ -563,13 +563,17 @@
         lien: "galactic-casino", tags: ["14 mini-jeux", "Succès et classement", "Sans vrai argent"],
         texte: "Un casino spatial avec des crédits virtuels (aucun vrai argent !). 5 jeux : Crash, Mines, Canyon (pilote avec les flèches), Pile ou face et Dés. Gagne des crédits et dépense-les dans la boutique : thèmes, badges et Boost VIP."
       },
-      {"nom": "Échecs à trois dimensions", "emoji": "♟️", "image": "img/echecs-3d.jpg", "glow": "40, 190, 200", "lien": "echecs-a-trois-dimensions", "tags": ["3D", "Échecs", "Multijoueur"], "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.", "visible": true, "nouveau": false}
+      {"nom": "Échecs à trois dimensions", "emoji": "♟️", "image": "img/echecs-3d.jpg", "glow": "40, 190, 200", "lien": "echecs-a-trois-dimensions", "tags": ["3D", "Échecs", "Multijoueur"], "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.", "visible": true, "nouveau": false},
+      {"nom": "Rempart", "emoji": "🏰", "image": "img/rempart.jpg", "glow": "233, 196, 106", "lien": "rempart", "dossier": "rempart", "tags": ["3D", "Construction", "Médiéval"], "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true}
     ];
 
     // Protège le texte venant de data.json (évite de casser la page avec des < ou des ")
     const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const safeGlow = g => /^\d{1,3}, ?\d{1,3}, ?\d{1,3}$/.test(String(g)) ? g : "34, 228, 255";
     const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
+    // Jeu rangé dans un dossier de ce dépôt (champ "dossier") au lieu d'avoir son propre dépôt
+    const playUrl = j => j.dossier ? `${base}/Tim-dev/${safeRepo(j.dossier)}/` : `${base}/${safeRepo(j.lien)}/`;
+    const codeUrl = j => j.dossier ? `https://github.com/Timothee911/Tim-dev/tree/main/${safeRepo(j.dossier)}` : `https://github.com/Timothee911/${safeRepo(j.lien)}`;
     let FAVS = new Set();   // jeux mis en favori par le compte connecté
     function renderGames() {
       document.getElementById("games").innerHTML = jeux.filter(j => j.visible !== false).map((j, i) => `
@@ -585,8 +589,8 @@
           <h3>${esc(j.nom)}</h3>
           <p>${esc(j.texte)}</p>
           <div class="g-actions">
-            <a class="btn btn-play" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">▶ Jouer</a>
-            <a class="btn btn-ghost" href="https://github.com/Timothee911/${safeRepo(j.lien)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
+            <a class="btn btn-play" href="${playUrl(j)}" target="_blank" rel="noopener">▶ Jouer</a>
+            <a class="btn btn-ghost" href="${codeUrl(j)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
             <button class="btn btn-ghost fav ${FAVS.has(safeRepo(j.lien)) ? "on" : ""}" type="button" data-fav="${safeRepo(j.lien)}" title="Ajouter aux favoris" aria-label="Favori">${FAVS.has(safeRepo(j.lien)) ? "♥" : "♡"}</button>
           </div>
         </div>
@@ -1184,10 +1188,10 @@
           return `<div class="pf-game"><div class="top"><i>${esc(j.emoji)}</i>${esc(j.nom)}${FAVS.has(safeRepo(j.lien)) ? ' <span style="color:var(--pink)">♥</span>' : ""}</div>
             ${has ? `<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join("") || "<span>Progression sauvegardée</span>"}</div><div class="when">Sauvegardé le ${esc(new Date(sv.updated_at).toLocaleString("fr-FR"))}</div>`
                   : `<div class="when">Pas encore joué avec ton compte</div>`}
-            <div class="acts"><a class="pf-btn main" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">▶ Jouer</a>
+            <div class="acts"><a class="pf-btn main" href="${playUrl(j)}" target="_blank" rel="noopener">▶ Jouer</a>
             ${has ? `<button class="pf-btn danger" data-reset="${gid(j)}" data-name="${esc(j.nom)}">🗑 Effacer</button>` : ""}</div></div>`;
         }).join("")}</div><p class="pf-msg" id="pf-msg-games"></p></div>
-        <div class="pf-card"><h3>♥ Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>
+        <div class="pf-card"><h3>♥ Mes jeux favoris</h3>${FAVS.size ? `<div class="chips pf-favs">${jeux.filter(j => FAVS.has(safeRepo(j.lien))).map(j => `<a class="pf-btn" href="${playUrl(j)}" target="_blank" rel="noopener">${esc(j.emoji)} ${esc(j.nom)}</a>`).join("")}</div>` : '<p class="pf-sub">Aucun favori pour l\'instant : clique sur ♡ sur une carte de jeu.</p>'}</div>
         <div class="pf-card"><h3>🏅 Mes succès (${got}/${bd.length})</h3><div class="pf-badges">${bd.map(b => `<div class="pf-badge ${b[3] ? "" : "off"}"><i>${b[0]}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join("")}</div></div>
         <div class="pf-row">
           <div class="pf-card"><h3>🔒 Changer de mot de passe</h3>
