@@ -8,9 +8,9 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = "none"; }</script>
   <title>Tim-dev – Les jeux de Timothée</title>
-  <meta name="description" content="Tous les jeux créés par Timothée BERTRAND, jeune développeur de 15 ans : StormDrop, NFS Dubai Ultimate, Galactic Casino, Survival Battle et Échecs à trois dimensions.">
+  <meta name="description" content="Tous les jeux créés par Timothée BERTRAND, jeune développeur de 15 ans : StormDrop, NFS Dubai Ultimate, Galactic Casino, Survival Battle, Échecs à trois dimensions, Crown &amp; Stone et Défense de base.">
   <meta property="og:title" content="Tim-dev – Les jeux de Timothée">
-  <meta property="og:description" content="5 jeux gratuits à jouer dans le navigateur, créés par un développeur de 15 ans.">
+  <meta property="og:description" content="7 jeux gratuits à jouer dans le navigateur, créés par un développeur de 15 ans.">
   <meta property="og:image" content="img/stormdrop.jpg">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -432,14 +432,14 @@
     <!-- ========== PAGE JEUX ========== -->
     <section id="jeux" class="page active">
       <div class="hero">
-        <span class="pill"><span class="dot"></span>5 jeux jouables gratuitement</span>
+        <span class="pill"><span class="dot"></span>7 jeux jouables gratuitement</span>
         <h1>Salut, moi c'est<br><span class="grad">Timothée</span> 👋</h1>
         <p>J'ai 15 ans et je crée <span class="typed" id="typed"></span><br>Tous mes jeux se jouent directement dans ton navigateur, sans rien installer.</p>
         <div class="hero-cta">
           <a class="btn btn-play" href="#liste">🎮 Voir mes jeux</a>
         </div>
         <div class="stats">
-          <div class="stat"><b class="grad" data-count="5">0</b><span>jeux créés</span></div>
+          <div class="stat"><b class="grad" data-count="7">0</b><span>jeux créés</span></div>
           <div class="stat"><b class="grad" data-count="3">0</b><span>jeux en 3D</span></div>
           <div class="stat"><b class="grad" data-count="15">0</b><span>ans</span></div>
           <div class="stat"><b class="grad">∞</b><span>bugs corrigés</span></div>
@@ -564,12 +564,14 @@
         texte: "Un casino spatial avec des crédits virtuels (aucun vrai argent !). 5 jeux : Crash, Mines, Canyon (pilote avec les flèches), Pile ou face et Dés. Gagne des crédits et dépense-les dans la boutique : thèmes, badges et Boost VIP."
       },
       {"nom": "Échecs à trois dimensions", "emoji": "♟️", "image": "img/echecs-3d.jpg", "glow": "40, 190, 200", "lien": "echecs-a-trois-dimensions", "tags": ["3D", "Échecs", "Multijoueur"], "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.", "visible": true, "nouveau": false},
-      {"nom": "Crown & Stone", "emoji": "🏰", "image": "img/crown-and-stone.jpg", "glow": "233, 196, 106", "lien": "crown-and-stone", "tags": ["3D", "Construction", "Médiéval"], "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true}
+      {"nom": "Crown & Stone", "emoji": "🏰", "image": "img/crown-and-stone.jpg", "glow": "233, 196, 106", "lien": "crown-and-stone", "tags": ["3D", "Construction", "Médiéval"], "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true},
+      {"nom": "Défense de base", "emoji": "🏰", "image": "img/defense-de-base.jpg", "glow": "255, 170, 60", "lien": "defense-de-base", "url": "defense-de-base/", "tags": ["2D", "Tower defense", "18 cartes"], "texte": "Un tower defense en 2D : des portails font apparaître des monstres qui suivent le chemin jusqu'à ton château. Pose des canons, mitrailleuses, lasers, lance-flammes, tours de glace et missiles, améliore-les, et déclenche le gel total ou la frappe nucléaire. 18 cartes, 3 difficultés et 30 vagues avec des boss : Golem, Reine araignée et Dragon ancien. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true}
     ];
 
     // Protège le texte venant de data.json (évite de casser la page avec des < ou des ")
     const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const safeGlow = g => /^\d{1,3}, ?\d{1,3}, ?\d{1,3}$/.test(String(g)) ? g : "34, 228, 255";
+    const safeUrl = u => /^[\w\-]+(\/[\w\-]+)*\/?$/.test(String(u || "")) ? String(u) : "";
     const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
     let FAVS = new Set();   // jeux mis en favori par le compte connecté
     function renderGames() {
@@ -586,8 +588,8 @@
           <h3>${esc(j.nom)}</h3>
           <p>${esc(j.texte)}</p>
           <div class="g-actions">
-            <a class="btn btn-play" href="${base}/${safeRepo(j.lien)}/" target="_blank" rel="noopener">▶ Jouer</a>
-            <a class="btn btn-ghost" href="https://github.com/Timothee911/${safeRepo(j.lien)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
+            <a class="btn btn-play" href="${safeUrl(j.url) ? safeUrl(j.url) : base + "/" + safeRepo(j.lien) + "/"}" target="_blank" rel="noopener">▶ Jouer</a>
+            <a class="btn btn-ghost" href="${safeUrl(j.url) ? "https://github.com/Timothee911/Tim-dev/tree/main/" + safeUrl(j.url) : "https://github.com/Timothee911/" + safeRepo(j.lien)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
             <button class="btn btn-ghost fav ${FAVS.has(safeRepo(j.lien)) ? "on" : ""}" type="button" data-fav="${safeRepo(j.lien)}" title="Ajouter aux favoris" aria-label="Favori">${FAVS.has(safeRepo(j.lien)) ? "♥" : "♡"}</button>
           </div>
         </div>

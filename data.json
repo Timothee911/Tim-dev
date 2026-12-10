@@ -88,6 +88,22 @@
       "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "Défense de base",
+      "emoji": "🏰",
+      "image": "img/defense-de-base.jpg",
+      "glow": "255, 170, 60",
+      "lien": "defense-de-base",
+      "url": "defense-de-base/",
+      "tags": [
+        "2D",
+        "Tower defense",
+        "18 cartes"
+      ],
+      "texte": "Un tower defense en 2D : des portails font apparaître des monstres qui suivent le chemin jusqu'à ton château. Pose des canons, mitrailleuses, lasers, lance-flammes, tours de glace et missiles, améliore-les, et déclenche le gel total ou la frappe nucléaire. 18 cartes, 3 difficultés et 30 vagues avec des boss : Golem, Reine araignée et Dragon ancien. Jouable sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {
