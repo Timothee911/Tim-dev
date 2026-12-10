@@ -9,7 +9,7 @@ Le site de Timothée BERTRAND, jeune développeur : tous mes jeux, leurs explica
 - 🏎️ **NFS** : jeu de course de voitures
 - 🎰 **Casino** : bientôt
 - 👾 **Jeu 2D mystère** : bientôt
-- 🏰 **Rempart** : construis ton château médiéval en 3D (dans le dossier `rempart/`)
+- 🏰 **Crown & Stone** : construis ton château médiéval en 3D
 
 ## Ajouter un jeu
 Dans `index.html`, modifier la liste `jeux` (passer `dispo: true` quand un jeu est en ligne).
