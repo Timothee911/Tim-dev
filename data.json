@@ -77,10 +77,9 @@
     {
       "nom": "Crown & Stone",
       "emoji": "🏰",
-      "image": "img/rempart.jpg",
+      "image": "img/crown-and-stone.jpg",
       "glow": "233, 196, 106",
-      "lien": "rempart",
-      "dossier": "rempart",
+      "lien": "crown-and-stone",
       "tags": [
         "3D",
         "Construction",
