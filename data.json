@@ -1,0 +1,135 @@
+{
+  "games": [
+    {
+      "nom": "StormDrop",
+      "emoji": "🌩️",
+      "image": "img/stormdrop.jpg",
+      "glow": "255, 210, 63",
+      "lien": "StormDrop",
+      "tags": [
+        "3D",
+        "Battle royale",
+        "Solo · Duo · Escouade"
+      ],
+      "texte": "Un battle royale en 3D, jouable directement dans le navigateur ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme.",
+      "visible": true,
+      "nouveau": false
+    },
+    {
+      "nom": "NFS Dubai Ultimate",
+      "emoji": "🏎️",
+      "image": "img/nfs-game.jpg",
+      "glow": "255, 92, 60",
+      "lien": "nfs-game",
+      "tags": [
+        "3D",
+        "Monde ouvert",
+        "Conduite"
+      ],
+      "texte": "Un jeu de conduite 3D en monde ouvert : roule librement sur une grande carte avec des routes sinueuses, des montagnes, des lacs, une ville en 3D et un ciel après la pluie. Enchaîne drifts, hautes vitesses et frôlements du trafic (de vraies voitures en 3D) pour gagner des SP, flashe les radars, utilise le nitro et suis le GPS jusqu'aux planques. Dans le garage, conduis une Ferrari SF90 Spider, puis débloque la Koenigsegg One:1 avec tes SP, améliore ta voiture (moteur, turbo, pneus), change sa peinture, personnalise sa plaque et remplis les objectifs des Speedlistes.",
+      "visible": true,
+      "nouveau": false
+    },
+    {
+      "nom": "Survival Battle",
+      "emoji": "🧟",
+      "image": "img/survival-battle.jpg",
+      "glow": "160, 110, 255",
+      "lien": "survival-battle",
+      "tags": [
+        "2D",
+        "Survie",
+        "Zombies & boss"
+      ],
+      "texte": "Un jeu de survie en 2D : défends ta base contre des vagues de zombies et affronte des boss ! Choisis ta classe (Éclaireur, Tank, Ingénieur), améliore ta vitesse, ta santé et tes dégâts, et utilise les roquettes pour tenir le plus de vagues possible.",
+      "visible": true,
+      "nouveau": false
+    },
+    {
+      "nom": "Galactic Casino",
+      "emoji": "🎰",
+      "image": "img/galactic-casino.jpg",
+      "glow": "61, 255, 154",
+      "lien": "galactic-casino",
+      "tags": [
+        "5 mini-jeux",
+        "Boutique"
+      ],
+      "texte": "Un casino spatial avec des crédits virtuels (aucun vrai argent !). 5 jeux : Crash, Mines, Canyon (pilote avec les flèches), Pile ou face et Dés. Gagne des crédits et dépense-les dans la boutique : thèmes, badges et Boost VIP.",
+      "visible": true,
+      "nouveau": false
+    },
+    {
+      "nom": "Échecs à trois dimensions",
+      "emoji": "♟️",
+      "image": "img/echecs-3d.jpg",
+      "glow": "40, 190, 200",
+      "lien": "echecs-a-trois-dimensions",
+      "tags": [
+        "3D",
+        "Échecs",
+        "Multijoueur"
+      ],
+      "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.",
+      "visible": true,
+      "nouveau": false
+    },
+    {
+      "nom": "Crown & Stone",
+      "emoji": "🏰",
+      "image": "img/crown-and-stone.jpg",
+      "glow": "233, 196, 106",
+      "lien": "crown-and-stone",
+      "tags": [
+        "3D",
+        "Construction",
+        "Médiéval"
+      ],
+      "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
+    },
+    {
+      "nom": "Défense de base",
+      "emoji": "🏰",
+      "image": "img/defense-de-base.jpg",
+      "glow": "255, 170, 60",
+      "lien": "defense-de-base",
+      "url": "defense-de-base/",
+      "tags": [
+        "2D",
+        "Tower defense",
+        "18 cartes"
+      ],
+      "texte": "Un tower defense en 2D : des portails font apparaître des monstres qui suivent le chemin jusqu'à ton château. Pose des canons, mitrailleuses, lasers, lance-flammes, tours de glace et missiles, améliore-les, et déclenche le gel total ou la frappe nucléaire. 18 cartes, 3 difficultés et 30 vagues avec des boss : Golem, Reine araignée et Dragon ancien. Jouable sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
+    },
+    {
+      "nom": "Cavale",
+      "emoji": "🚓",
+      "image": "img/cavale.jpg",
+      "glow": "255, 197, 49",
+      "lien": "cavale",
+      "url": "cavale/",
+      "tags": [
+        "3D",
+        "Course-poursuite",
+        "16 voitures"
+      ],
+      "texte": "Une course-poursuite en 3D contre la police ! Fonce dans une ville colorée pleine de petits bâtiments, ramasse l'or, saute sur les tremplins et fais tomber les lampadaires. Ramasse 4 boosts (onde de choc, aimant, voiture explosive, ressort), sème patrouilles, motos, SWAT et hélicoptère, puis dépense ton or dans 16 voitures. Missions et cadeau du jour, et la Couronne pour multiplier ton or. Jouable sur ordinateur et sur téléphone, en mode paysage.",
+      "visible": true,
+      "nouveau": true
+    }
+  ],
+  "banner": {
+    "on": false,
+    "text": "",
+    "emoji": "📢"
+  },
+  "maintenance": {
+    "on": false,
+    "text": ""
+  },
+  "gc": ""
+}
