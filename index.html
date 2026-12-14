@@ -225,10 +225,8 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .game { opacity: 1; transform: none; }
     }
-    #news { position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 44px 10px 16px; text-align: center; font-size: .95rem; font-weight: 600; color: #05060d; background: linear-gradient(90deg, var(--yellow), var(--cyan)); }
+    #news { position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; text-align: center; font-size: .95rem; font-weight: 600; color: #05060d; background: linear-gradient(90deg, var(--yellow), var(--cyan)); }
     #news a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-    #news button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(0,0,0,.12); color: inherit; font-size: 1.1rem; cursor: pointer; }
-    #news[hidden] { display: none; }
     #banner { position: relative; z-index: 60; text-align: center; padding: 10px 16px; font-weight: 600; font-size: .95rem; color: #05060d; background: linear-gradient(90deg, var(--cyan), var(--pink)); }
     #maint { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(5, 4, 13, .94); padding: 20px; text-align: center; }
     #maint[hidden], #banner[hidden] { display: none; }
@@ -255,8 +253,7 @@
   <div class="vignette"></div>
 
 
-  <div id="news" hidden><span>🎮 Nouveau : <a href="https://timothee911.github.io/Vortex-Games/">Vortex Games</a>, une vraie plateforme avec tous mes jeux, des comptes, des notes et des avis.</span><button type="button" id="news-x" aria-label="Fermer l'annonce">×</button></div>
-  <script>try{if(!localStorage.getItem("news_vortex"))document.getElementById("news").hidden=false;document.getElementById("news-x").onclick=function(){document.getElementById("news").hidden=true;try{localStorage.setItem("news_vortex","1")}catch(e){}}}catch(e){document.getElementById("news").hidden=false}</script>
+  <div id="news"><span>🎮 Nouveau : <a href="https://timothee911.github.io/Vortex-Games/">Vortex Games</a>, une vraie plateforme avec tous mes jeux, des comptes, des notes et des avis.</span></div>
   <div id="banner" hidden></div>
   <div id="maint" hidden><div class="mbox"><div style="font-size:3rem">🛠️</div><h2>Site en maintenance</h2><p id="maint-text"></p></div></div>
   <header>
