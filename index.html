@@ -436,6 +436,7 @@
           <p>${esc(j.texte)}</p>
           <div class="g-actions">
             <a class="btn btn-play" href="${safeUrl(j.url) ? up(safeUrl(j.url)) : base + "/" + safeRepo(j.lien) + "/"}" target="_blank" rel="noopener">▶ Jouer</a>
+            <a class="btn btn-ghost" href="${safeUrl(j.url) ? "https://github.com/Timothee911/Tim-dev/tree/main/" + safeUrl(j.url) : "https://github.com/Timothee911/" + safeRepo(j.lien)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
           </div>
         </div>
       </article>
