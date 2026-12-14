@@ -159,16 +159,16 @@
     .game p { color: var(--muted); line-height: 1.6; flex: 1; }
     .game.vortex { grid-column: 1 / -1; --glow: 255, 122, 60; flex-direction: row; border-color: rgba(255,122,60,.55); box-shadow: 0 0 60px -12px rgba(255,122,60,.55); }
     .game.vortex .vcover { position: relative; flex: 0 0 min(340px, 40%); aspect-ratio: 3 / 4; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #3a1f5e 0%, #1d1730 55%, #130f1d 100%); }
-    .game.vortex .vcover img { width: 56%; height: auto; filter: drop-shadow(0 0 28px rgba(255,194,71,.55)); }
-    .game.vortex .vcover b { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-family: "Outfit"; font-weight: 900; font-size: 1.5rem; letter-spacing: 1px; }
-    .game.vortex .new { position: absolute; top: 14px; left: 14px; font-family: "Outfit"; font-weight: 900; font-size: .8rem; letter-spacing: .5px; color: #05060d; background: linear-gradient(90deg, var(--yellow), #ff7a3c); padding: 6px 12px; border-radius: 999px; }
+    .game.vortex .vcover img.vshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: none; }
+    .game.vortex .vcover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 70%, rgba(7,8,15,.7)); }
+    .game.vortex .new { z-index: 2; }
+    .game.vortex .new { position: absolute; top: 14px; right: 14px; font-family: "Outfit"; font-weight: 900; font-size: .8rem; letter-spacing: .5px; color: #05060d; background: linear-gradient(90deg, var(--yellow), #ff7a3c); padding: 6px 12px; border-radius: 999px; }
     .game.vortex .g-body { justify-content: center; padding: 28px; }
     .game.vortex h3 { font-size: 2.2rem; }
     .game.vortex .btn-play { font-size: 1.1rem; padding: 16px 22px; }
     @media (max-width: 640px) {
       .game.vortex { flex-direction: column; }
-      .game.vortex .vcover { flex: none; width: 100%; aspect-ratio: 1 / 1; }
-      .game.vortex .vcover img { width: 46%; }
+      .game.vortex .vcover { flex: none; width: 100%; aspect-ratio: 3 / 4; }
     }
     .g-actions { display: flex; gap: 10px; margin-top: 6px; }
     .g-actions .btn-play { flex: 1; }
@@ -411,8 +411,7 @@
       document.getElementById("games").innerHTML = `      <article class="game vortex">
         <div class="vcover">
           <span class="new">NOUVEAU</span>
-          <img src="img/vortex-logo.svg" alt="Logo de Vortex Games">
-          <b>Vortex Games</b>
+          <img class="vshot" src="img/vortex-apercu.jpg" alt="Aperçu de l'accueil de Vortex Games" loading="lazy">
         </div>
         <div class="g-body">
           <div class="tags"><span class="tag">Plateforme de jeux</span><span class="tag">Comptes</span><span class="tag">Notes et avis</span></div>
