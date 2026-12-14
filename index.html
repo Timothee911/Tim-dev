@@ -157,6 +157,19 @@
     .tag { font-size: 0.75rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: rgba(var(--glow), 0.12); color: rgb(var(--glow)); border: 1px solid rgba(var(--glow), 0.3); }
     .game h3 { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.5px; }
     .game p { color: var(--muted); line-height: 1.6; flex: 1; }
+    .game.vortex { grid-column: 1 / -1; --glow: 255, 122, 60; flex-direction: row; border-color: rgba(255,122,60,.55); box-shadow: 0 0 60px -12px rgba(255,122,60,.55); }
+    .game.vortex .vcover { position: relative; flex: 0 0 min(340px, 40%); aspect-ratio: 3 / 4; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #3a1f5e 0%, #1d1730 55%, #130f1d 100%); }
+    .game.vortex .vcover img { width: 56%; height: auto; filter: drop-shadow(0 0 28px rgba(255,194,71,.55)); }
+    .game.vortex .vcover b { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-family: "Outfit"; font-weight: 900; font-size: 1.5rem; letter-spacing: 1px; }
+    .game.vortex .new { position: absolute; top: 14px; left: 14px; font-family: "Outfit"; font-weight: 900; font-size: .8rem; letter-spacing: .5px; color: #05060d; background: linear-gradient(90deg, var(--yellow), #ff7a3c); padding: 6px 12px; border-radius: 999px; }
+    .game.vortex .g-body { justify-content: center; padding: 28px; }
+    .game.vortex h3 { font-size: 2.2rem; }
+    .game.vortex .btn-play { font-size: 1.1rem; padding: 16px 22px; }
+    @media (max-width: 640px) {
+      .game.vortex { flex-direction: column; }
+      .game.vortex .vcover { flex: none; width: 100%; aspect-ratio: 1 / 1; }
+      .game.vortex .vcover img { width: 46%; }
+    }
     .g-actions { display: flex; gap: 10px; margin-top: 6px; }
     .g-actions .btn-play { flex: 1; }
 
@@ -225,8 +238,6 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .game { opacity: 1; transform: none; }
     }
-    #news { position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; text-align: center; font-size: .95rem; font-weight: 600; color: #05060d; background: linear-gradient(90deg, var(--yellow), var(--cyan)); }
-    #news a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     #banner { position: relative; z-index: 60; text-align: center; padding: 10px 16px; font-weight: 600; font-size: .95rem; color: #05060d; background: linear-gradient(90deg, var(--cyan), var(--pink)); }
     #maint { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(5, 4, 13, .94); padding: 20px; text-align: center; }
     #maint[hidden], #banner[hidden] { display: none; }
@@ -253,7 +264,6 @@
   <div class="vignette"></div>
 
 
-  <div id="news"><span>🎮 Nouveau : <a href="https://timothee911.github.io/Vortex-Games/">Vortex Games</a>, une vraie plateforme avec tous mes jeux, des comptes, des notes et des avis.</span></div>
   <div id="banner" hidden></div>
   <div id="maint" hidden><div class="mbox"><div style="font-size:3rem">🛠️</div><h2>Site en maintenance</h2><p id="maint-text"></p></div></div>
   <header>
@@ -398,7 +408,22 @@
     const up = p => p;
     const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
     function renderGames() {
-      document.getElementById("games").innerHTML = jeux.filter(j => j.visible !== false).map((j, i) => `
+      document.getElementById("games").innerHTML = `      <article class="game vortex">
+        <div class="vcover">
+          <span class="new">NOUVEAU</span>
+          <img src="img/vortex-logo.svg" alt="Logo de Vortex Games">
+          <b>Vortex Games</b>
+        </div>
+        <div class="g-body">
+          <div class="tags"><span class="tag">Plateforme de jeux</span><span class="tag">Comptes</span><span class="tag">Notes et avis</span></div>
+          <h3>Vortex Games</h3>
+          <p>Le nouveau site avec tous mes jeux au même endroit : une vraie boutique, une page pour chaque jeu, un compte pour sauvegarder ta progression, des notes et des commentaires.</p>
+          <div class="g-actions">
+            <a class="btn btn-play" href="https://timothee911.github.io/Vortex-Games/" target="_blank" rel="noopener">▶ Découvrir Vortex Games</a>
+          </div>
+        </div>
+      </article>
+` + jeux.filter(j => j.visible !== false).map((j, i) => `
       <article class="game" style="--glow:${safeGlow(j.glow)}">
         <div class="cover">
           <span class="num">#${i + 1}</span>
