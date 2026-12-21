@@ -57,8 +57,7 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, Q.far + 80);
 const scene = new THREE.Scene(); scene.environment = envTex;
-const garage = new THREE.Scene(); garage.environment = envTex; garage.background = new THREE.Color('#0d1016');
-const gCam = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+const gCam = new THREE.PerspectiveCamera(38, 1, 0.5, 1500);
 
 function resize() {
   const w = VW(), h = VH();
@@ -769,6 +768,7 @@ function showHint() {
   showHint.a = setTimeout(() => h.classList.add('out'), 4800); showHint.b = setTimeout(() => { h.className = ''; }, 5500);
 }
 function startRun() {
+  leaveLobby();
   snd.init(); document.querySelectorAll('#touch .zone').forEach(z => z.clearAll && z.clearAll()); for (const k in keys) keys[k] = false;
   for (const c of cops.slice()) removeCop(c); removeHeli();
   for (const s of spikes) scene.remove(s.m); spikes = [];
@@ -1177,54 +1177,37 @@ function renderWorld(dt) {
 
 // ---------- vitrine 3D (garage, menu, cadeau, couronne) ----------
 const show = { car: null, id: null, extra: null, chest: null, angle: 0.6, drag: null, spin: true };
-(function buildShowroom() {
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(34, 64), new THREE.MeshStandardMaterial({ color: '#0d1015', roughness: 0.42, metalness: 0.35, envMapIntensity: 0.35 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; garage.add(floor);
-  const k = new Kit(); k.add(new THREE.CylinderGeometry(4.2, 4.4, 0.24, 64), 'paint:#22262e', 0, 0.12, 0);
-  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; k.add(rbox(0.5, 0.02, 0.12, 0.01), 'trim', Math.cos(a) * 3.6, 0.25, Math.sin(a) * 3.6, 0, -a, 0); }
-  const table = k.build(); table.traverse(o => { o.receiveShadow = true; }); garage.add(table); show.table = table;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.3, 0.05, 8, 96), new THREE.MeshStandardMaterial({ color: '#111', emissive: '#ffc531', emissiveIntensity: 2 }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; garage.add(ring); show.ring = ring;
-  // décor : ville de nuit tout autour
-  const cvs = document.createElement('canvas'); cvs.width = 2048; cvs.height = 512; const g = cvs.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, '#070912'); sky.addColorStop(0.55, '#141a33'); sky.addColorStop(0.86, '#3a2348'); sky.addColorStop(1, '#5a2a3a');
-  g.fillStyle = sky; g.fillRect(0, 0, 2048, 512);
-  let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.5})`; g.fillRect(rnd() * 2048, rnd() * 220, 2, 2); }
-  for (const [col, hMin, hMax, win] of [['#161c30', 120, 260, 0.18], ['#0c101c', 70, 200, 0.32]]) {
-    let x = -20;
-    while (x < 2048) {
-      const w = 40 + rnd() * 90, h = hMin + rnd() * (hMax - hMin), y0 = 512 - h;
-      g.fillStyle = col; g.fillRect(x, y0, w, h);
-      if (rnd() < 0.25) g.fillRect(x + w * 0.4, y0 - 26, 4, 26);
-      for (let yy = y0 + 10; yy < 500; yy += 14) for (let xx = x + 7; xx < x + w - 8; xx += 11) if (rnd() < win) { g.fillStyle = rnd() < 0.8 ? '#ffd27a' : '#7fe0ff'; g.globalAlpha = 0.5 + rnd() * 0.5; g.fillRect(xx, yy, 5, 7); g.globalAlpha = 1; g.fillStyle = col; }
-      x += w + 2 + rnd() * 10;
-    }
-  }
-  const sTex = new THREE.CanvasTexture(cvs); sTex.colorSpace = THREE.SRGBColorSpace; sTex.wrapS = THREE.RepeatWrapping; sTex.repeat.x = 2;
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(34, 34, 22, 64, 1, true), new THREE.MeshBasicMaterial({ map: sTex, side: THREE.BackSide, fog: false }));
-  wall.position.y = 9.5; garage.add(wall);
-  // néons au sol + gyrophares
-  const neo = new THREE.Mesh(new THREE.TorusGeometry(9, 0.06, 6, 120), new THREE.MeshBasicMaterial({ color: '#3a78ff' })); neo.rotation.x = Math.PI / 2; neo.position.y = 0.02; garage.add(neo);
-  const neo2 = new THREE.Mesh(new THREE.TorusGeometry(9.6, 0.04, 6, 120), new THREE.MeshBasicMaterial({ color: '#ff3b5c' })); neo2.rotation.x = Math.PI / 2; neo2.position.y = 0.02; garage.add(neo2);
-  show.polR = new THREE.PointLight('#ff2a4a', 0, 30, 1.6); show.polR.position.set(-7, 3, -5); garage.add(show.polR);
-  show.polB = new THREE.PointLight('#2a6bff', 0, 30, 1.6); show.polB.position.set(7, 3, -5); garage.add(show.polB);
-  const key = new THREE.SpotLight('#fff3e0', 260, 40, 0.6, 0.6, 1.4); key.position.set(6, 12, 8); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); garage.add(key);
-  const fill = new THREE.SpotLight('#9fc2ff', 140, 40, 0.7, 0.8, 1.4); fill.position.set(-9, 7, -4); garage.add(fill);
-  const rim = new THREE.SpotLight('#ff3b5c', 90, 40, 0.5, 0.8, 1.4); rim.position.set(0, 6, -12); garage.add(rim);
-  garage.add(new THREE.HemisphereLight('#8090b0', '#101010', 0.5));
-})();
+// le lobby se passe dans la vraie ville, en plein jour, sur une rue du quartier résidentiel
+const LOB = { x: 3 * B + 4.5, z: 4 * B + 24, az: 0.5, el: 0.15, on: false, dropT: 9, cop: null, copT: 3, rect: null };
+show.table = new THREE.Group(); show.table.visible = false; scene.add(show.table);
+function enterLobby() {
+  if (LOB.on) return; LOB.on = true;
+  for (const c of cops.slice()) removeCop(c); removeHeli();
+  for (const o of [...spikes, ...shots, ...bonuses]) scene.remove(o.m); spikes = []; shots = []; bonuses = []; coins = [];
+  for (const pd of pads) if (pd.m) scene.remove(pd.m); pads = [];
+  coinMesh.count = 0; skids.count = 0; skidI = 0; waveMesh.visible = false; waveT = -1;
+  copLightR.intensity = copLightB.intensity = 0;
+  if (P.model) P.model.root.visible = false;
+  tod = 0.4; rainOn = false; rain.visible = false; city.roadMat.roughness = 0.85; city.roadMat.metalness = 0.05;
+  P.x = LOB.x; P.z = LOB.z; P.y = 0;
+  if (!LOB.cop) { LOB.cop = instance(TPL.patrol); addBlob(LOB.cop.root); scene.add(LOB.cop.root); }
+  LOB.cop.root.visible = false; LOB.copT = 3; LOB.rect = null;
+  show.table.position.set(LOB.x, 0, LOB.z); show.table.visible = true; show.spin = false; show.angle = LOB.car;
+}
+function leaveLobby() { LOB.on = false; show.table.visible = false; if (LOB.cop) LOB.cop.root.visible = false; for (const t of traffic) t.m.root.visible = true; }
+LOB.car = 0.95;
 const showCache = new Map();
 function showCar(id) {
   const car = D.CARS.find(c => c.id === id); const paint = car.look.color; const key = id;
   if (show.car) show.table.remove(show.car.root);
-  if (!showCache.has(key)) { const m = buildCar(car.look, { paint }); m.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); showCache.set(key, m); }
-  show.car = showCache.get(key); show.car.root.position.y = 0.24; show.table.add(show.car.root); show.id = id;
+  if (!showCache.has(key)) { const m = buildCar(car.look, { paint }); m.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); addBlob(m.root); showCache.set(key, m); }
+  if (show.id !== id) LOB.dropT = 0;
+  show.car = showCache.get(key); show.car.root.position.y = 0; show.table.add(show.car.root); show.id = id;
 }
 function showExtra(kind) {
   if (show.extra) { show.table.remove(show.extra); show.extra = null; }
   if (show.car) show.car.root.visible = !kind;
-  if (kind === 'chest') { if (!show.chest) show.chest = buildChest(); show.extra = show.chest.group; show.chest.group.position.y = 0.24; show.chest.group.scale.setScalar(1.6); show.chest.lid.rotation.x = 0; }
+  if (kind === 'chest') { if (!show.chest) show.chest = buildChest(); show.extra = show.chest.group; show.chest.group.position.y = 0; show.chest.group.scale.setScalar(1.6); show.chest.lid.rotation.x = 0; }
   if (kind === 'crown') { show.extra = buildCrown(Math.max(0, save.crown - 1)); show.extra.scale.setScalar(2.6); show.extra.position.y = 1.4; }
   if (show.extra) show.table.add(show.extra);
 }
@@ -1233,74 +1216,51 @@ cv.addEventListener('pointerdown', e => { if (state === 'play') return; show.dra
 addEventListener('pointermove', e => { if (show.drag !== null) { show.angle += (gX(e) - show.drag) * 0.01; show.drag = gX(e); } });
 addEventListener('pointerup', (e) => {
   if (show.drag === null) return;
-  show.drag = null; setTimeout(() => { show.spin = true; }, 2500);
+  show.drag = null;
   const dx = gX(e) - show.dx0, fast = performance.now() - show.t0 < 380;
   if (isPhone && fast && Math.abs(dx) > 50) { show.angle -= dx * 0.01; if (screen === 'garage') stepGarage(dx < 0 ? 1 : -1); else if (screen === 'menu') stepOwned(dx < 0 ? 1 : -1); }
 });
 function stepGarage(d) { const i = D.CARS.findIndex(c => c.id === gSel); gSel = D.CARS[(i + d + D.CARS.length) % D.CARS.length].id; snd.click(); showCar(gSel); renderGarage(); }
 function stepOwned(d) { const own = D.CARS.filter(c => save.owned.includes(c.id)); if (own.length < 2) return; const i = own.findIndex(c => c.id === save.sel); save.sel = own[(i + d + own.length) % own.length].id; D.writeSave(save); snd.click(); showCar(save.sel); renderMenu(); }
-// téléphone : place l'objet au centre de la zone d'écran laissée libre par les panneaux
-const _rc = (el) => {
-  if (!el || el.offsetParent === null) return null;
-  const r = el.getBoundingClientRect(); if (!ROT()) return r;
-  const Ws = innerWidth; return { left: r.top, right: r.bottom, top: Ws - r.right, bottom: Ws - r.left }; // écran tourné → repère du jeu
-};
-function phoneFrame(big, land) {
-  const W = VW(), H = VH(), sc = $('scr-' + screen);
-  let l = 0, t = 0, r = W, bt = H;
-  const tb = _rc($('topbar')); if (tb && !land) t = Math.max(t, tb.bottom);
-  const tab = _rc($('tabbar')); if (tab) { if (land) l = Math.max(l, tab.right); else bt = Math.min(bt, tab.top); }
-  if (land && tb) t = Math.max(t, tb.bottom * 0.5);
-  if (sc) {
-    const side = _rc(sc.querySelector('.side'));
-    if (side) { if (land) r = Math.min(r, side.left); else bt = Math.min(bt, side.top); }
-    if (screen === 'garage') { const gc = _rc($('gCars')); if (gc) { if (land) bt = Math.min(bt, gc.top); else bt = Math.min(bt, gc.top); } }
-    if (screen === 'menu') {
-      const pick = _rc($('menuPick')), logo = _rc(sc.querySelector('.lb-main .logo')), pane = _rc(sc.querySelector('.lb-main'));
-      if (land) { if (pane) r = Math.min(r, pane.left - 8); }
-      else { if (pick) bt = Math.min(bt, pick.top); if (logo) t = Math.max(t, logo.bottom); }
-    }
-  }
-  frameCam(l, t, r, bt, big, land);
+// place la voiture au centre de la zone d'écran que l'interface laisse libre
+function freeRect() {
+  const W = VW(), H = VH(), sc = $('scr-' + screen), q = (c) => { const e = sc && sc.querySelector(c); return e && e.offsetWidth ? e : null; };
+  let l = 12, t = 56, r = W, b = H - 12;
+  if (screen === 'menu') { t = H * 0.2; const g = q('.signs'), d = q('.ride'); if (g) r = g.offsetLeft; if (d) b = d.offsetTop; }
+  else { const sd = q('.side'), gc = q('#gCars'); if (sd) { if (sd.offsetLeft > W * 0.3) r = sd.offsetLeft; else b = sd.offsetTop; } if (gc) b = Math.min(b, gc.offsetTop); }
+  return [l, t, Math.max(l + 80, r), Math.max(t + 80, b)];
 }
-function frameCam(l, t, r, bt, big, land, k = 1, el = 0.3) {
-  const W = VW(), H = VH();
-  const rw = Math.max(80, r - l), rh = Math.max(80, bt - t);
-  const tn = Math.tan(THREE.MathUtils.degToRad(gCam.fov / 2)), fit = land ? 0.74 : 0.86;
-  const hw = big ? 2.6 : 3.1, hh = big ? 2.4 : 1.7;
-  const d = clamp(Math.max(hw * H / (tn * rw * fit), hh * H / (tn * rh * fit)) * k, 8, 60);
-  const ty = big ? 1.3 : 0.75;
-  gCam.position.set(Math.sin(0.5) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(0.5) * Math.cos(el) * d);
-  gCam.lookAt(0, ty, 0);
-  gCam.setViewOffset(W, H, W / 2 - (l + r) / 2, H / 2 - (t + bt) / 2, W, H);
-}
-function renderShowroom(dt) {
+function renderLobby(dt) {
+  enterLobby();
+  gameTime += dt; LOB.dropT += dt; setFlash(gameTime);
+  const big = screen === 'gift' || screen === 'crown';
+  // la voiture tombe sur ses roues quand on en change
+  if (show.car) { const k = LOB.dropT; show.car.root.position.y = k < 0.22 ? 1.1 * (1 - (k / 0.22) ** 2) : k < 0.4 ? Math.sin((k - 0.22) / 0.18 * Math.PI) * 0.12 : 0; }
   if (show.spin) show.angle += dt * 0.35;
   show.table.rotation.y = show.angle;
-  const big = screen === 'gift' || screen === 'crown';
-  const land = VW() > VH();
-  const lbl = !isPhone && screen === 'menu' && document.querySelector('#scr-menu .lb-dock');
-  if (isPhone) { phoneFrame(big, land); } else if (lbl && lbl.offsetParent) {
-    // accueil ordinateur : la voiture au centre, entre la fiche, les missions et la barre du bas
-    const lc = document.querySelector('#scr-menu .lb-car'), rr = document.querySelector('#scr-menu .lb-right');
-    const lft = lc && lc.offsetParent ? lc.offsetLeft + lc.offsetWidth : 16;
-    const rgt = rr && rr.offsetParent ? rr.offsetLeft : VW() - 16;
-    frameCam(lft + 10, 70, rgt - 10, lbl.offsetTop - 8, false, true, 0.82, 0.2);
-  } else {
-    gCam.clearViewOffset();
-    const narrow = VW() < 760;
-    const r = narrow ? (big ? 17 : 14) : 10.5;
-    const off = narrow ? 0 : (screen === 'menu' ? -2.6 : 2.6);
-    gCam.position.set(Math.sin(0.5) * r + off, narrow ? 5.2 : 3.4, Math.cos(0.5) * r);
-    gCam.lookAt(off, narrow ? (screen === 'garage' ? -3.4 : big ? -1.2 : -1.6) : (screen === 'garage' ? 0.1 : 0.9), 0);
-  }
-  show.ring.material.emissiveIntensity = 1.5 + Math.sin(gameTime * 2) * 0.5;
-  { const ph = (gameTime * 1.6) % 2, fl = (x) => (x % 0.5 < 0.18 ? 1 : 0.15); show.polR.intensity = ph < 1 ? 60 * fl(ph) : 6; show.polB.intensity = ph >= 1 ? 60 * fl(ph - 1) : 6; }
+  // circulation : elle continue ailleurs, mais laisse la rue de la voiture libre
+  updateTraffic(dt); updatePeds(dt);
+  for (const t of traffic) t.m.root.visible = !(Math.abs(t.x - LOB.x) < 13 && Math.abs(t.z - LOB.z) < 70);
+  // une patrouille passe de temps en temps
+  const c = LOB.cop; LOB.copT -= dt; glowN = 0;
+  if (LOB.copT <= 0) { if (!c.root.visible) { c.root.visible = true; c.z = LOB.z - 95; }
+    c.z += 21 * dt; c.root.position.set(LOB.x - 10.3, 0, c.z); c.root.rotation.y = 0; for (const w of c.wheels) w.spin.rotation.x += 21 * dt / (w.r || 0.35); emitLights(null, c, true);
+    if (c.z > LOB.z + 60) { c.root.visible = false; LOB.copT = 9 + Math.random() * 8; } }
+  glow.g.setDrawRange(0, glowN); for (const k of ['position', 'aCol', 'aA', 'aS']) glow.g.attributes[k].needsUpdate = true;
+  // caméra
+  const want = freeRect(); if (!LOB.rect) LOB.rect = want.slice(); const e = 1 - Math.exp(-dt * 7); for (let i = 0; i < 4; i++) LOB.rect[i] += (want[i] - LOB.rect[i]) * e;
+  const [l, t, r, b] = LOB.rect, W = VW(), H = VH(), rw = r - l, rh = b - t;
+  const tn = Math.tan(THREE.MathUtils.degToRad(gCam.fov / 2)), hw = big ? 2.6 : 2.75, hh = big ? 2.3 : 1.45;
+  const d = clamp(Math.max(hw * H / (tn * rw * 0.9), hh * H / (tn * rh * 0.86)), 7, 34), ty = big ? 1.3 : 0.7, az = LOB.az * Math.min(1, 13 / d) + Math.sin(gameTime * 0.18) * 0.05;
+  gCam.position.set(LOB.x + Math.sin(az) * Math.cos(LOB.el) * d, ty + Math.sin(LOB.el) * d, LOB.z + Math.cos(az) * Math.cos(LOB.el) * d);
+  gCam.lookAt(LOB.x, ty, LOB.z); gCam.setViewOffset(W, H, W / 2 - (l + r) / 2, H / 2 - (t + b) / 2, W, H);
+  CUT.value.w = 0;
+  updateSky(); sky.position.copy(gCam.position); stars.position.copy(gCam.position);
+  glow.mat.uniforms.uScale.value = renderer.domElement.height / (2 * tn);
+  smoke.update(dt); sparks.update(dt); city.update(dt, night, LOB.x, LOB.z);
   if (show.extra && show.chest && show.extra === show.chest.group) { const op = show.chest.open || 0; show.chest.lid.rotation.x += (-op * 1.9 - show.chest.lid.rotation.x) * Math.min(1, dt * 6); if (show.chest.shake > 0) { show.chest.shake -= dt; show.chest.group.rotation.z = Math.sin(gameTime * 60) * 0.06 * show.chest.shake; } else show.chest.group.rotation.z = 0; }
   if (show.extra && screen === 'crown') show.extra.rotation.y += dt * 0.6;
-  gameTime += dt;
-  setFlash(gameTime);
-  renderer.render(garage, gCam);
+  renderer.render(scene, gCam);
 }
 
 // ---------- interface des menus ----------
@@ -1309,7 +1269,6 @@ function showScreen(name) {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'scr-' + name));
   const menus = ['menu', 'garage', 'missions', 'gift', 'crown', 'ach', 'settings'].includes(name);
   $('topbar').classList.toggle('on', menus); document.body.classList.toggle('menus', menus);
-  document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.classList.toggle('act', b.dataset.tab === name));
   if (name === 'menu') { showCar(save.sel); showExtra(null); renderMenu(); }
   if (name === 'garage') { gSel = gSel || save.sel; showCar(gSel); showExtra(null); renderGarage(); }
   if (name === 'missions') { showExtra(null); renderMissions(); }
@@ -1319,16 +1278,11 @@ function showScreen(name) {
   if (name === 'settings') { showExtra(null); renderSettings(); }
   updateTop();
 }
+const multTxt = () => '× ' + String(crownMult()).replace('.', ',');
 function updateTop() {
   $('tbGold').textContent = fmt(save.gold);
-  $('tbCrown').textContent = save.crown ? `${D.CROWN[save.crown - 1].name} · or × ${String(crownMult()).replace('.', ',')}` : 'Pas encore de Couronne';
-  $('tbCrown').style.setProperty('--c', save.crown ? D.CROWN[save.crown - 1].color : '#7d8594');
+  $('tbMult').textContent = save.crown ? multTxt() : '';
   refreshDaily();
-  const doneN = save.daily.done.filter(Boolean).length;
-  $('bdgMissions').textContent = `${doneN}/3`;
-  $('bdgGift').classList.toggle('on', save.gift.last !== D.todayKey());
-  $('tbMis').textContent = `${doneN}/3`; $('tbGift').classList.toggle('on', save.gift.last !== D.todayKey());
-  if (isPhone) $('tbCrown').textContent = save.crown ? 'or × ' + String(crownMult()).replace('.', ',') : '';
 }
 function refreshDaily() {
   const k = D.todayKey();
@@ -1340,34 +1294,23 @@ function statBars(car, up) {
   return rows.map(r => `<div class="stat"><span>${r[0]}</span><div class="bar"><i style="width:${clamp(r[3] / r[2] * 100, 4, 100)}%"></i><u style="width:${clamp((r[1] - r[3]) / r[2] * 100, 0, 100)}%"></u></div><b>${r[0] === 'Vitesse' ? Math.round(r[1] * 3.6) + ' km/h' : r[0] === 'Résistance' ? Math.round(r[1]) : r[0] === 'Nitro' ? r[1].toFixed(1).replace('.', ',') + ' s' : Math.round(r[1] / r[2] * 100)}</b></div>`).join('');
 }
 function renderMenu() {
-  const car = selCar();
-  $('menuCarName').textContent = car.name;
-  $('menuCarRar').textContent = D.RARITY[car.rar].name; $('menuCarRar').style.setProperty('--c', D.RARITY[car.rar].color);
-  $('menuStats').innerHTML = statBars(car, save.up[car.id]);
-  const b = []; if (save.boosts.shield) b.push(`${save.boosts.shield} bouclier`); if (save.boosts.nitro) b.push(`${save.boosts.nitro} nitro+`);
-  $('menuBoosts').textContent = b.length ? 'Boosts pour la prochaine partie : ' + b.join(', ') : '';
-  const st = D.carStats(car, save.up[car.id]);
-  $('mpName').textContent = car.name; $('mpRar').textContent = D.RARITY[car.rar].name; $('mpRar').style.setProperty('--c', D.RARITY[car.rar].color);
-  $('mpStats').textContent = `${Math.round(st.spd * 3.6)} km/h · ${Math.round(st.hp)} PV · Nitro ${st.nitro.toFixed(1).replace('.', ',')} s`;
-  const nOwn = save.owned.length; $('mpPrev').disabled = $('mpNext').disabled = nOwn < 2;
-  const best = save.scores[0]; $('menuBest').textContent = best ? `Meilleur score : ${fmt(best.s)}` : 'Aucune partie jouée';
-  // accueil ordinateur
-  if (!isPhone) {
-    refreshDaily(); const dm = save.daily, doneN = dm.done.filter(Boolean).length;
-    $('lbGarage').textContent = `${save.owned.length} / ${D.CARS.length} voitures`;
-    $('lbMis').textContent = doneN >= 3 ? 'Toutes faites !' : `${doneN} / 3 faites`;
-    const giftOk = save.gift.last !== D.todayKey();
-    $('lbGift').textContent = giftOk ? 'Disponible !' : `Dans ${untilMidnight()}`;
-    $('lbGift').classList.toggle('hot', giftOk);
-    $('lbCrown').textContent = save.crown ? `${['Bronze', 'Argent', 'Or'][save.crown - 1] || ''} · or × ${String(crownMult()).replace('.', ',')}` : 'Multiplie ton or';
-    $('lbAch').textContent = `${Object.keys(save.ach).filter(k => save.ach[k]).length} / ${D.ACHIEVEMENTS.length} succès`;
-    $('lbSet').textContent = 'Son et qualité';
-    $('lbMisT').textContent = `${doneN}/3`;
-    $('lbMisList').innerHTML = dm.missions.map((m, i) => { const p = Math.min(1, dm.prog[i] / m.n); return `<div class="lm ${dm.done[i] ? 'done' : ''}"><div><span>${esc(m.text)}</span><em>+${fmt(m.rw)}</em></div><div class="bar"><i style="width:${p * 100}%"></i></div></div>`; }).join('');
-    $('lbBest').textContent = best ? fmt(best.s) : '—';
-    const sv = Math.round(save.rec.bestSurvive || 0); $('lbSurv').textContent = `${Math.floor(sv / 60)}:${String(sv % 60).padStart(2, '0')}`;
-    $('lbRuns').textContent = fmt(save.runs || 0);
-  }
+  refreshDaily();
+  const car = selCar(), st = D.carStats(car, save.up[car.id]), rar = D.RARITY[car.rar];
+  $('mpName').textContent = car.name; $('mpNum').textContent = String(D.CARS.indexOf(car) + 1).padStart(2, '0');
+  $('mpSpeed').textContent = Math.round(st.spd * 3.6);
+  $('mpRar').textContent = rar.name; $('mpRar').style.setProperty('--c', rar.color);
+  $('mpStats').textContent = `résistance ${Math.round(st.hp)}, nitro ${st.nitro.toFixed(1).replace('.', ',')} s`;
+  $('mpPrev').disabled = $('mpNext').disabled = save.owned.length < 2;
+  // cartouches des panneaux
+  const doneN = save.daily.done.filter(Boolean).length, giftOk = save.gift.last !== D.todayKey();
+  $('sgGarage').textContent = `${save.owned.length} / ${D.CARS.length}`;
+  $('sgMis').textContent = `${doneN} / 3`;
+  $('sgGift').textContent = giftOk ? 'À ouvrir' : untilMidnight().replace(/ min$/, ''); $('sgGift').classList.toggle('hot', giftOk);
+  $('sgCrown').textContent = save.crown ? multTxt() : `0 / ${D.CROWN.length}`;
+  $('sgAch').textContent = `${Object.values(save.ach).filter(Boolean).length} / ${D.ACHIEVEMENTS.length}`;
+  const b = []; if (save.boosts.shield) b.push(`${save.boosts.shield} bouclier${save.boosts.shield > 1 ? 's' : ''}`); if (save.boosts.nitro) b.push(`${save.boosts.nitro} nitro +50 %`);
+  $('menuBoosts').textContent = b.length ? 'Prochaine partie : ' + b.join(', ') : '';
+  const best = save.scores[0]; $('menuBest').hidden = !best; if (best) $('mbVal').textContent = fmt(best.s);
 }
 let gSel = null;
 function renderGarage() {
@@ -1525,7 +1468,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (state === 'loading') return;
-  if (state === 'menu' || ((state === 'pause' || state === 'over') && screen !== 'pause' && screen !== 'over' && screen)) { renderShowroom(dt); return; }
+  if (state === 'menu' || ((state === 'pause' || state === 'over') && screen !== 'pause' && screen !== 'over' && screen)) { renderLobby(dt); return; }
   if (slowT > 0) { slowT -= dt; dt *= 0.35; }
   dt *= timeScale;
   if (state === 'play') {
@@ -1559,13 +1502,12 @@ function frame(now) {
     P.x = 8 * B + LANE[0]; P.z = 8 * B + B / 2;
     setLoad('Préparation du garage…', 90); await tick();
     // pré-compilation des shaders
-    updateSky(); renderer.compile(scene, camera); showCar(save.sel); renderer.compile(garage, gCam);
+    updateSky(); renderer.compile(scene, camera); showCar(save.sel);
     setLoad('Prêt !', 100); await tick();
     $('loading').classList.add('done');
     state = 'menu'; refreshDaily(); showScreen('menu');
-    if (save.gift.last !== D.todayKey()) toast('Ton cadeau du jour t’attend !', 'gold');
     window.__game = { get state() { return state; }, P, get cops() { return cops; }, traffic, get run() { return run; }, keys, startRun, city, TPL, show, showCar, spawnCop, showScreen, camera, get heli() { return heli; },
-      setTod(v) { tod = v; }, isPhone, sim(sec, ai) { const dt = 1 / 60; for (let i = 0; i < sec * 60 && state === 'play'; i++) { if (ai) ai(i * dt); update(dt); updateTraffic(dt); } if (state === 'ending') finishRun(); }, info: () => renderer.info.render };
+      setTod(v) { tod = v; }, isPhone, LOB, sim(sec, ai) { const dt = 1 / 60; for (let i = 0; i < sec * 60 && state === 'play'; i++) { if (ai) ai(i * dt); update(dt); updateTraffic(dt); } if (state === 'ending') finishRun(); }, info: () => renderer.info.render };
   } catch (err) {
     console.error(err);
     setLoad('Erreur de chargement : ' + err.message, 100);

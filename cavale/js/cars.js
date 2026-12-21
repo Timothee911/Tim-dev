@@ -229,7 +229,7 @@ function extrudeSide(shape, depth, bev) {
 function decalTex(text, bg, fg, w = 512, h = 112) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
   if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
-  x.fillStyle = fg; x.font = `900 ${h * 0.72}px "Russo One", Arial Black, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = fg; x.font = `900 ${h * 0.72}px Overpass, Arial Black, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(text, w / 2, h * 0.54);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
