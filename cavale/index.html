@@ -390,6 +390,11 @@ table{font-size:16px}
 body.menus .toast{background:#fff;color:#14161a;border:0;border-radius:8px;backdrop-filter:none;box-shadow:inset 0 0 0 2px #14161a,0 4px 10px rgba(0,0,0,.25)}body.menus .toast.gold{background:#ffcc00}
 body.menus #toasts{top:calc(var(--sa-t,0px) + 14px);left:46%;width:auto;max-width:min(340px,calc(var(--vw,1vw)*30))}
 button:focus-visible,input:focus-visible{outline-color:#14161a}
+/* en jeu : messages sous le chrono, jamais sur le panneau des étoiles */
+body.playing #toasts,body.playing.phone.land #toasts{left:calc(var(--sa-l,0px) + 14px);top:calc(var(--sa-t,0px) + 74px);transform:none;align-items:flex-start;width:auto;max-width:calc(var(--vw,1vw)*34)}
+body.playing.phone.land #toasts{top:calc(var(--sa-t,0px) + 58px)}body.playing .toast{text-align:left}body.playing.phone .toast{font-size:14px;padding:7px 12px}
+body.phone.land #pops{top:27%}
+#hTime{color:#fff;text-shadow:0 0 3px #14161a,0 0 6px #14161a,0 2px 0 #14161a}#hScore{color:#fff;text-shadow:0 0 3px #14161a,0 0 5px #14161a}
 /* téléphone : toujours à l'horizontale */
 body.phone.land .side,body.phone.land #scr-garage .side{right:calc(var(--sa-r,0px) + var(--m));top:calc(var(--sa-t,0px) + 64px);bottom:calc(var(--sa-b,0px) + 10px);height:auto;border:3px solid var(--s);border-radius:12px;padding:0 16px 14px;width:min(400px,calc(var(--vw,1vw)*47))}
 body.phone .side>h2:first-child,body.phone .side>.gh{margin:0 -16px 12px;padding:11px 16px 6px}body.phone .side h2{font-size:22px}

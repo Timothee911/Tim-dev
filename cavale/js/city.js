@@ -66,14 +66,17 @@ export function buildCity(scene, quality, rnd) {
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(W / B, W / B); roadTex.offset.set(-R / (2 * B), -R / (2 * B));
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85, metalness: 0.05 });
   city.roadMat = roadMat;
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(W, W), roadMat);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(W, W, N + 1, N + 1), roadMat);
   road.rotation.x = -Math.PI / 2; road.position.set(SIZE / 2, 0, SIZE / 2); road.receiveShadow = true; scene.add(road);
   // terrain extérieur, plage, mer
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: '#3d5a34', roughness: 1 }));
-  grass.rotation.x = -Math.PI / 2; grass.position.set(SIZE / 2, -0.05, SIZE / 2 + 400); scene.add(grass);
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(SIZE + 600, 60), new THREE.MeshStandardMaterial({ color: '#d9c38f', roughness: 1 }));
+  // l'herbe entoure la ville sans passer dessous (sinon elle peut apparaître à travers la route)
+  const grassMat = new THREE.MeshStandardMaterial({ color: '#3d5a34', roughness: 1 }), E0 = -R / 2, E1 = SIZE + R / 2, G = 900;
+  for (const [x0, x1, z0, z1] of [[E0 - G, E0, E0, E1 + G], [E1, E1 + G, E0, E1 + G], [E0, E1, E1, E1 + G]]) {
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0, 12, 12), grassMat); g.rotation.x = -Math.PI / 2; g.position.set((x0 + x1) / 2, -0.05, (z0 + z1) / 2); scene.add(g);
+  }
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(SIZE + 1800, 60, 24, 2), new THREE.MeshStandardMaterial({ color: '#d9c38f', roughness: 1 }));
   sand.rotation.x = -Math.PI / 2; sand.position.set(SIZE / 2, -0.02, -R / 2 - 30); sand.receiveShadow = true; scene.add(sand);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(SIZE + 3000, 1400), new THREE.MeshStandardMaterial({ color: '#1d5f86', roughness: 0.12, metalness: 0.4 }));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(SIZE + 1800, 1400, 24, 16), new THREE.MeshStandardMaterial({ color: '#1d5f86', roughness: 0.12, metalness: 0.4 }));
   sea.rotation.x = -Math.PI / 2; sea.position.set(SIZE / 2, -0.4, -R / 2 - 60 - 700); scene.add(sea); city.sea = sea;
 
   // ----- trottoirs -----
@@ -92,7 +95,7 @@ export function buildCity(scene, quality, rnd) {
   // ----- collisions : murs, arbres, clôtures… rangés par pâté de maisons -----
   const solids = Array.from({ length: N * N }, () => []);
   const lotOf = (x, z) => Math.max(0, Math.min(N - 1, Math.floor(x / B))) * N + Math.max(0, Math.min(N - 1, Math.floor(z / B)));
-  const solidBox = (x, z, w, d) => solids[lotOf(x, z)].push({ b: 1, x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  const solidBox = (x, z, w, d, top = 99) => solids[lotOf(x, z)].push({ b: 1, x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top });
   const solidCirc = (x, z, r) => solids[lotOf(x, z)].push({ b: 0, x, z, r });
   city.solids = solids;
 
@@ -128,7 +131,7 @@ export function buildCity(scene, quality, rnd) {
     zones[ci * NC + cj][lit ? 'lit' : 'body'].push(geo);
   };
   // boîte solide (collision) dans le repère courant
-  const solidLocal = (lx, lz, w, d) => { const sw = Math.abs(F.s) > 0.5; solidBox(wx(lx, lz), wz(lx, lz), sw ? d : w, sw ? w : d); };
+  const solidLocal = (lx, lz, w, d, top) => { const sw = Math.abs(F.s) > 0.5; solidBox(wx(lx, lz), wz(lx, lz), sw ? d : w, sw ? w : d, top); };
   const shade = (col, k) => '#' + _c.set(col).multiplyScalar(k).getHexString();
 
   const pick = (a) => a[rnd() * a.length | 0];
@@ -272,7 +275,7 @@ export function buildCity(scene, quality, rnd) {
     const L = Math.hypot(lx1 - lx0, lz1 - lz0), cx = (lx0 + lx1) / 2, cz = (lz0 + lz1) / 2, along = Math.abs(lx1 - lx0) > Math.abs(lz1 - lz0);
     part(GE.box, col, cx, 0.55, cz, along ? L : 0.12, 0.12, along ? 0.12 : L); part(GE.box, col, cx, 0.3, cz, along ? L : 0.12, 0.1, along ? 0.12 : L);
     const n = Math.floor(L / 0.6); for (let k = 0; k <= n; k++) { const t = k / Math.max(1, n); part(GE.box, col, lx0 + (lx1 - lx0) * t, 0.4, lz0 + (lz1 - lz0) * t, 0.12, 0.8, 0.12); }
-    solidLocal(cx, cz, along ? L : 0.2, along ? 0.2 : L);
+    solidLocal(cx, cz, along ? L : 0.2, along ? 0.2 : L, 0.7);
   }
 
   // ----- découpage des pâtés en parcelles -----
@@ -416,6 +419,7 @@ export function buildCity(scene, quality, rnd) {
 
   // ----- tremplins -----
   const rampTex = canvasTex(256, 256, (x) => { x.fillStyle = '#ffcc00'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#111'; for (let i = -4; i < 8; i++) { x.beginPath(); x.moveTo(i * 48, 0); x.lineTo(i * 48 + 24, 0); x.lineTo(i * 48 + 24 + 256, 256); x.lineTo(i * 48 + 256, 256); x.fill(); } });
+  rampTex.wrapS = rampTex.wrapT = THREE.RepeatWrapping; rampTex.repeat.set(0.25, 0.25);
   const rs = new THREE.Shape(); rs.moveTo(0, 0); rs.lineTo(8, 0); rs.lineTo(8, 1.7); rs.lineTo(7.6, 1.7); rs.lineTo(0, 0.02);
   const rampGeo = new THREE.ExtrudeGeometry(rs, { depth: 4.4, bevelEnabled: false }); rampGeo.translate(-4, 0, -2.2); rampGeo.rotateY(-Math.PI / 2);
   const rampMat = new THREE.MeshStandardMaterial({ map: rampTex, roughness: 0.6 });
@@ -438,22 +442,38 @@ export function buildCity(scene, quality, rnd) {
     { n: 'lamp', parts: [...poleParts, { geo: headG, mat: lampHeadMat }], off: 0.22, r: 0.3, fall: true, list: lamps.map((v, i) => ({ x: v[0], z: v[1], ry: v[2], pool: i })) },
     { n: 'tlx', parts: [...tlParts, { geo: redG, mat: city.tlMats.xr }, { geo: greenG, mat: city.tlMats.xg }], off: 0.22, r: 0.35, fall: true, list: tl.filter(v => v[2] === 'x').map(v => ({ x: v[0], z: v[1], ry: 0 })) },
     { n: 'tlz', parts: [...tlParts, { geo: redG, mat: city.tlMats.zr }, { geo: greenG, mat: city.tlMats.zg }], off: 0.22, r: 0.35, fall: true, list: tl.filter(v => v[2] === 'z').map(v => ({ x: v[0], z: v[1], ry: 0 })) },
-    { n: 'bench', parts: partsOf(bk), off: 0.3, r: 1.0, mass: 1.2, list: benches.map(b => ({ x: b[0], z: b[1], ry: b[2] })) },
+    { n: 'bench', parts: partsOf(bk), off: 0.3, r: 0.4, pts: [-0.75, 0, 0.75], mass: 1.2, list: benches.map(b => ({ x: b[0], z: b[1], ry: b[2] })) },
     { n: 'hydrant', parts: [{ geo: hydG, mat: new THREE.MeshStandardMaterial({ color: '#d8322f', roughness: 0.5, metalness: 0.2, flatShading: true }) }], off: 0.22, r: 0.35, mass: 0.7, list: hydrants.map(h => ({ x: h[0], z: h[1], ry: 0 })) },
   ], poolMesh);
 
   // ----- collisions -----
-  // la voiture est testée en deux cercles (avant et arrière) contre les murs, arbres, fontaines
-  city.collide = (o, r, ext = 0) => {
-    let hit = 0;
-    const fx = Math.sin(o.h || 0), fz = Math.cos(o.h || 0);
-    const pts = ext > 0.2 ? [ext, -ext] : [0];
-    for (const sOff of pts) {
-      const ci = Math.floor((o.x + fx * sOff) / B), cj = Math.floor((o.z + fz * sOff) / B);
-      for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) {
+  // un véhicule = des cercles le long de sa carrosserie + ses quatre coins, testés contre murs, arbres, piliers
+  const shape = (o) => {
+    if (o.pts) return o.pts;
+    const hw = o.hw || 0.95, hl = o.hl || 2.2, r = hw + 0.08, e = Math.max(0, hl - r * 0.95), n = e < 0.15 ? 1 : 1 + Math.ceil(2 * e / (1.6 * r)), l = [];
+    for (let k = 0; k < n; k++) l.push([0, n === 1 ? 0 : -e + 2 * e * k / (n - 1), r]);
+    if (hw > 0.6) for (const sx of [-1, 1]) for (const sz of [-1, 1]) l.push([sx * (hw - 0.12), sz * (hl - 0.12), 0.2]);
+    return (o.pts = l);
+  };
+  city.collide = (o) => {
+    let hit = 0; const pts = shape(o), hl = o.hl || 2.2, reach = hl + 0.6, y = o.y || 0;
+    const lo = -R / 2, hi = SIZE + R / 2;
+    const push = (nx, nz, pen, rx, rz) => {
+      o.x += nx * pen; o.z += nz * pen;
+      // le choc sur un coin fait un peu pivoter la voiture : elle s'aligne sur le mur au lieu de rester bloquée
+      o.h += Math.max(-0.05, Math.min(0.05, (rz * nx - rx * nz) * pen * 0.12));
+      const vn = o.vx * nx + o.vz * nz;
+      if (vn < 0) { const e = vn < -6 ? 1.3 : 1; o.vx -= vn * nx * e; o.vz -= vn * nz * e; hit = Math.max(hit, -vn); }
+    };
+    const i0 = Math.floor((o.x - reach) / B), i1 = Math.floor((o.x + reach) / B), j0 = Math.floor((o.z - reach) / B), j1 = Math.floor((o.z + reach) / B);
+    for (const [lat, lon, r] of pts) {
+      const fx = Math.sin(o.h || 0), fz = Math.cos(o.h || 0), rx = fx * lon + fz * lat, rz = fz * lon - fx * lat;
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
         if (i < 0 || j < 0 || i >= N || j >= N) continue;
+        const lx = i * B + R / 2, lz = j * B + R / 2; if (o.x + rx < lx - r || o.x + rx > lx + LS + r || o.z + rz < lz - r || o.z + rz > lz + LS + r) continue;
         for (const so of solids[i * N + j]) {
-          const px = o.x + fx * sOff, pz = o.z + fz * sOff;
+          if (so.top < y + 0.05) continue; // sauté
+          const px = o.x + rx, pz = o.z + rz;
           let nx, nz, pen;
           if (so.b) {
             if (px < so.x0 - r || px > so.x1 + r || pz < so.z0 - r || pz > so.z1 + r) continue;
@@ -461,28 +481,27 @@ export function buildCity(scene, quality, rnd) {
             const dx = px - qx, dz = pz - qz, d2 = dx * dx + dz * dz;
             if (d2 >= r * r) continue;
             if (d2 > 1e-8) { const d = Math.sqrt(d2); nx = dx / d; nz = dz / d; pen = r - d; }
-            else { // centre dans le mur : sortir par le côté le plus proche
-              const opts = [[px - so.x0, -1, 0], [so.x1 - px, 1, 0], [pz - so.z0, 0, -1], [so.z1 - pz, 0, 1]].sort((u, v) => u[0] - v[0])[0];
-              nx = opts[1]; nz = opts[2]; pen = opts[0] + r;
+            else { // point dans le mur : ressortir du côté où se trouve la voiture
+              let best = 1e9;
+              for (const [q, ux, uz] of [[px - so.x0, -1, 0], [so.x1 - px, 1, 0], [pz - so.z0, 0, -1], [so.z1 - pz, 0, 1]]) { const c = q + (ux * rx + uz * rz > 0.05 ? 0.8 : 0); if (c < best) { best = c; nx = ux; nz = uz; pen = q + r; } }
             }
           } else {
             const dx = px - so.x, dz = pz - so.z, rr = r + so.r, d2 = dx * dx + dz * dz;
             if (d2 >= rr * rr) continue;
             const d = Math.sqrt(d2) || 1e-4; nx = dx / d; nz = dz / d; pen = rr - d;
           }
-          o.x += nx * pen; o.z += nz * pen;
-          const vn = o.vx * nx + o.vz * nz;
-          if (vn < 0) { o.vx -= vn * nx * 1.35; o.vz -= vn * nz * 1.35; hit = Math.max(hit, -vn); }
+          push(nx, nz, pen, rx, rz);
         }
       }
+      // bord du monde, testé avec toute la carrosserie
+      const px = o.x + rx, pz = o.z + rz;
+      if (px - r < lo) push(1, 0, lo - px + r, rx, rz); else if (px + r > hi) push(-1, 0, px + r - hi, rx, rz);
+      if (pz - r < lo) push(0, 1, lo - pz + r, rx, rz); else if (pz + r > hi) push(0, -1, pz + r - hi, rx, rz);
     }
-    const lo = -R / 2 + r, hi = SIZE + R / 2 - r;
-    if (o.x < lo) { o.x = lo; hit = Math.max(hit, Math.abs(o.vx)); o.vx = Math.abs(o.vx) * 0.3; }
-    if (o.x > hi) { o.x = hi; hit = Math.max(hit, Math.abs(o.vx)); o.vx = -Math.abs(o.vx) * 0.3; }
-    if (o.z < lo) { o.z = lo; hit = Math.max(hit, Math.abs(o.vz)); o.vz = Math.abs(o.vz) * 0.3; }
-    if (o.z > hi) { o.z = hi; hit = Math.max(hit, Math.abs(o.vz)); o.vz = -Math.abs(o.vz) * 0.3; }
     return hit;
   };
+  // un point est-il dans un mur ? (tirs)
+  city.inWall = (x, z) => { const i = Math.floor(x / B), j = Math.floor(z / B); if (i < 0 || j < 0 || i >= N || j >= N) return false; return solids[i * N + j].some(so => so.b && so.top > 3 && x > so.x0 && x < so.x1 && z > so.z0 && z < so.z1); };
   // hauteur du sol : route 0, trottoir 0,22, pelouse des parcs 0,3
   city.groundAt = (x, z) => {
     if (city.onRoad(x, z)) return 0;
@@ -518,6 +537,14 @@ function buildProps(scene, rnd, city, extra, poolMesh) {
       mat: new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (x) => { x.fillStyle = '#a0703c'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#6a4520'; x.lineWidth = 6; x.strokeRect(3, 3, 58, 58); x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.stroke(); }), roughness: 0.8 }) },
   ];
   for (const ty of types) ty.parts = [{ geo: ty.geo, mat: ty.mat }];
+  types[1].pts = [-0.85, 0, 0.85]; types[1].r = 0.4;
+  { // barrière de police bleue et blanche, posée par les barrages
+    const plate = canvasTex(256, 64, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#1550c8'; for (const u of [0, 208]) for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(u + i * 24, 0); x.lineTo(u + i * 24 + 12, 0); x.lineTo(u + i * 24 + 36, 64); x.lineTo(u + i * 24 + 24, 64); x.fill(); } x.fillStyle = '#fff'; x.fillRect(50, 0, 156, 64); x.fillStyle = '#1550c8'; x.font = '900 44px Overpass, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('POLICE', 128, 35); });
+    const leg = mergeGeometries([[-1, 0], [1, 0]].map(([a]) => new THREE.BoxGeometry(0.1, 1.1, 0.1).translate(a, 0, 0)).concat([-1, 1].map(a => new THREE.BoxGeometry(0.12, 0.08, 0.8).translate(a, -0.5, 0))));
+    types.push({ n: 'pbar', off: 0.55, r: 0.35, pts: [-0.9, 0, 0.9], mass: 1.1, free: 1, parts: [
+      { geo: new THREE.BoxGeometry(2.5, 0.55, 0.1).translate(0, 0.22, 0), mat: new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }) },
+      { geo: leg, mat: new THREE.MeshStandardMaterial({ color: '#2a2f38', roughness: 0.6 }) }] });
+  }
   const base = types.length;
   for (const ex of extra) types.push(ex);
   const items = [];
@@ -538,15 +565,20 @@ function buildProps(scene, rnd, city, extra, poolMesh) {
     items.push({ t: 2, x: p[0], z: p[1], ry: 0 });
   }
   extra.forEach((ex, k) => { for (const it of ex.list) items.push({ ...it, t: base + k }); });
+  // réserve : objets rangés, posés et repris par les barrages de police
+  const T = Object.fromEntries(types.map((ty, i) => [ty.n, i])), stock = {};
+  for (const [n, c] of [['pbar', 80], ['cone', 90]]) { stock[n] = []; for (let k = 0; k < c; k++) { const it = { t: T[n], x: -400, z: -400, ry: 0, res: n }; items.push(it); stock[n].push(it); } }
   const _m = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   const meshes = types.map((ty, ti) => {
     const list = items.filter(it => it.t === ti);
-    const ms = ty.parts.map(pt => { const m = new THREE.InstancedMesh(pt.geo, pt.mat, Math.max(1, list.length)); m.castShadow = true; m.count = list.length; scene.add(m); return m; });
+    const ms = ty.parts.map(pt => { const m = new THREE.InstancedMesh(pt.geo, pt.mat, Math.max(1, list.length)); m.castShadow = true; m.count = list.length; if (ty.free) m.frustumCulled = false; scene.add(m); return m; });
     list.forEach((it, i) => { it.i = i; it.x0 = it.x; it.z0 = it.z; it.ry0 = it.ry; it.y = ty.off; it.vx = it.vy = it.vz = 0; it.rx = 0; it.rz = 0; it.st = 0; it.a = 0; it.av = 0; it.fx = 0; it.fz = 1; it.tm = 0; });
     return { ms, list };
   });
   const grid = new Map(); const GS = 16; const key = (x, z) => (Math.floor(x / GS) * 1000 + Math.floor(z / GS));
-  for (const it of items) { const k = key(it.x, it.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(it); }
+  const gAdd = (it) => { it.gk = key(it.x, it.z); if (!grid.has(it.gk)) grid.set(it.gk, []); grid.get(it.gk).push(it); };
+  const gDel = (it) => { const l = grid.get(it.gk); if (l) { const i = l.indexOf(it); if (i >= 0) l.splice(i, 1); } };
+  for (const it of items) { if (it.res) it.st = 5; else gAdd(it); }
   const qq = new THREE.Quaternion(), qy = new THREE.Quaternion(), ee = new THREE.Euler(), pp = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), ax = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const write = (it) => {
     const ty = types[it.t];
@@ -567,7 +599,15 @@ function buildProps(scene, rnd, city, extra, poolMesh) {
     poolMesh.instanceMatrix.needsUpdate = true;
   };
   const active = new Set();
+  const store = (it) => { it.st = 5; gDel(it); write(it); active.delete(it); stock[it.res].push(it); };
   return {
+    place(n, x, z, ry = 0) {
+      const it = stock[n].pop(); if (!it) return null;
+      Object.assign(it, { x, z, x0: x, z0: z, ry, ry0: ry, y: types[it.t].off, rx: 0, rz: 0, vx: 0, vy: 0, vz: 0, st: 0, tm: 0, press: 0 }); gAdd(it); write(it); return it;
+    },
+    take(it) { if (it.st === 0) store(it); }, // déjà renversé : il disparaît tout seul
+    // enlève les cônes, barrières, poubelles et caisses d'un endroit (ils reviennent plus tard)
+    clear(x, z, rad) { for (const it of items) if (!it.res && it.t < 4 && it.st === 0 && Math.hypot(it.x - x, it.z - z) < rad) { it.st = 5; it.tm = 40; write(it); active.add(it); } },
     // onde de choc : tout ce qui est autour part en l'air ou tombe
     blast(x, z, rad) {
       let n = 0;
@@ -582,29 +622,38 @@ function buildProps(scene, rnd, city, extra, poolMesh) {
       return n;
     },
     stats() { const c = {}; for (const it of items) { const k = types[it.t].n + ':' + it.st; c[k] = (c[k] || 0) + 1; } return Object.fromEntries(Object.entries(c).filter(([k]) => !k.endsWith(':0'))); },
-    // renvoie le nombre d'objets renversés ; à basse vitesse les poteaux bloquent la voiture
-    hit(o, r) {
-      let n = 0; const gx = Math.floor(o.x / GS), gz = Math.floor(o.z / GS);
-      const sp = Math.hypot(o.vx, o.vz);
+    // renvoie le nombre d'objets renversés, testés contre le rectangle de la voiture ; à basse vitesse ils bloquent un instant puis cèdent
+    hit(o) {
+      let n = 0; const gx = Math.floor(o.x / GS), gz = Math.floor(o.z / GS), hw = o.hw, hl = o.hl, y = o.y || 0;
+      const sp = Math.hypot(o.vx, o.vz), fx = Math.sin(o.h), fz = Math.cos(o.h);
       for (let a = gx - 1; a <= gx + 1; a++) for (let b = gz - 1; b <= gz + 1; b++) {
         const l = grid.get(a * 1000 + b); if (!l) continue;
         for (const it of l) {
-          if (it.st !== 0 || (o.y || 0) > 2.5) continue;
-          const ty = types[it.t]; const dx = it.x - o.x, dz = it.z - o.z, rr = r + ty.r, d2 = dx * dx + dz * dz;
-          if (d2 > rr * rr) continue;
-          const d = Math.sqrt(d2) || 1e-3;
-          const need = ty.fall ? 5 : 1.5;
-          if (sp < need) { // trop lent : l'objet bloque
-            const nx = -dx / d, nz = -dz / d; o.x += nx * (rr - d); o.z += nz * (rr - d);
-            const vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= vn * nx; o.vz -= vn * nz; }
+          const ty = types[it.t];
+          if (it.st !== 0 || y > (ty.fall ? 2.5 : 0.9)) continue;
+          const cx = it.x - o.x, cz = it.z - o.z; if (cx * cx + cz * cz > (hl + 2.4) ** 2) continue;
+          let best = 1e9, nx = 0, nz = 0, pen = 0;
+          for (const t of ty.pts || [0]) { // point de l'objet le plus proche de la carrosserie
+            const dx = cx + Math.cos(it.ry) * t, dz = cz - Math.sin(it.ry) * t, u = dx * fz - dz * fx, v = dx * fx + dz * fz;
+            const eu = u - Math.max(-hw, Math.min(hw, u)), ev = v - Math.max(-hl, Math.min(hl, v)), d = Math.hypot(eu, ev);
+            if (d >= ty.r || d >= best) continue; best = d;
+            let nu, nv; if (d > 1e-4) { nu = eu / d; nv = ev / d; pen = ty.r - d; } else if (hw - Math.abs(u) < hl - Math.abs(v)) { nu = Math.sign(u) || 1; nv = 0; pen = hw - Math.abs(u) + ty.r; } else { nu = 0; nv = Math.sign(v) || 1; pen = hl - Math.abs(v) + ty.r; }
+            nx = nu * fz + nv * fx; nz = -nu * fx + nv * fz;
+          }
+          if (best > 1e8) continue;
+          if (sp < (ty.fall ? 5 : 1.5) && (it.press = (it.press || 0) + 1) < 40) {
+            o.x -= nx * pen; o.z -= nz * pen;
+            const vn = o.vx * nx + o.vz * nz; if (vn > 0) { o.vx -= vn * nx; o.vz -= vn * nz; }
             continue;
           }
+          it.press = 0;
           if (ty.fall) {
-            it.fx = o.vx / sp; it.fz = o.vz / sp; it.a = 0.05; it.av = 0.8 + sp * 0.07; it.vx = o.vx * 0.15; it.vz = o.vz * 0.15; it.st = 2;
+            const s1 = Math.max(sp, 0.1), dx = sp > 1 ? o.vx / s1 : nx, dz = sp > 1 ? o.vz / s1 : nz;
+            it.fx = dx; it.fz = dz; it.a = 0.05; it.av = 0.8 + sp * 0.07; it.vx = o.vx * 0.15; it.vz = o.vz * 0.15; it.st = 2;
             o.vx *= 0.9; o.vz *= 0.9; pool(it, false);
           } else {
             const m = ty.mass || 1;
-            it.vx = o.vx * (1.1 - m * 0.2) + dx * 2; it.vz = o.vz * (1.1 - m * 0.2) + dz * 2; it.vy = 3 + sp * 0.25; it.spin = (rnd() - 0.5) * 12; it.st = 1; it.tm = 0;
+            it.vx = o.vx * (1.1 - m * 0.2) + nx * 2; it.vz = o.vz * (1.1 - m * 0.2) + nz * 2; it.vy = 3 + sp * 0.25; it.spin = (rnd() - 0.5) * 12; it.st = 1; it.tm = 0;
             o.vx *= 1 - 0.03 * m; o.vz *= 1 - 0.03 * m;
           }
           active.add(it); n++;
@@ -627,6 +676,7 @@ function buildProps(scene, rnd, city, extra, poolMesh) {
         } else if (it.st === 4) { // s'enfonce et disparaît
           it.tm -= dt; it.y -= dt * 0.9; if (it.tm <= 0) { it.st = 5; it.tm = 40; }
         } else if (it.st === 5) { // revient plus tard, hors de vue
+          if (it.res) { store(it); continue; }
           it.tm -= dt;
           if (it.tm <= 0 && Math.hypot(it.x0 - px, it.z0 - pz) > 110) {
             it.st = 0; it.x = it.x0; it.z = it.z0; it.ry = it.ry0; it.y = ty.off; it.rx = it.rz = 0; it.a = 0; it.vx = it.vy = it.vz = 0; pool(it, true); write(it); active.delete(it); continue;
