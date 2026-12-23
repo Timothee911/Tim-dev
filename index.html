@@ -2,635 +2,81 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Sécurité : le site ne peut charger / contacter QUE ces adresses (bloque l'envoi de données vers un site pirate) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://timothee911.github.io; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script>if (top !== self) try { top.location = self.location.href; } catch (e) { document.documentElement.style.display = "none"; }</script>
-  <title>Tim-dev – Les jeux de Timothée</title>
-  <meta name="description" content="Tous les jeux créés par Timothée BERTRAND, jeune développeur de 15 ans : StormDrop, NFS Dubai Ultimate, Galactic Casino, Survival Battle, Échecs à trois dimensions, Crown &amp; Stone, Défense de base, Cavale, Head Clash, Nuit Sans Fin et Hill Rush.">
-  <meta property="og:title" content="Tim-dev – Les jeux de Timothée">
-  <meta property="og:description" content="11 jeux gratuits à jouer dans le navigateur, créés par un développeur de 15 ans.">
+  <title>Tim-dev, tous mes jeux gratuits</title>
+  <meta name="description" content="Tous les jeux gratuits de Tim-dev : StormDrop, NFS Dubai Ultimate, Galactic Casino, Survival Battle, Échecs à trois dimensions, Crown &amp; Stone, Défense de base, Cavale, Head Clash, Nuit Sans Fin et Hill Rush.">
+  <meta property="og:title" content="Tim-dev, tous mes jeux gratuits">
+  <meta property="og:description" content="Choisis ton jeu : ils sont tous gratuits et créés par Tim-dev.">
   <meta property="og:image" content="img/stormdrop.jpg">
+  <meta name="theme-color" content="#ffd23f">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #07080f;
-      --panel: rgba(22, 26, 48, 0.55);
-      --line: rgba(255, 255, 255, 0.08);
-      --text: #f2f3ff;
-      --muted: #9aa0c3;
-      --cyan: #22e4ff;
-      --pink: #ff3d8b;
-      --yellow: #ffd23f;
-      --green: #3dff9a;
-      --radius: 22px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-      display: flex; flex-direction: column;
-    }
-    h1, h2, h3, .logo, .tab, .btn, .stat b { font-family: "Outfit", "Inter", sans-serif; }
-
-    /* ---------- Fond animé : ville cyberpunk ---------- */
-    body { background: linear-gradient(180deg, #03030a 0%, #0b0a24 50%, #1a0b33 100%) fixed; }
-    #bg { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
-    .vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(3, 3, 10, 0.7) 100%); }
-
-    /* ---------- En-tête ---------- */
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(7, 8, 15, 0.6);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-    }
-    nav {
-      max-width: 1180px; margin: 0 auto; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
-    .logo span {
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.04); padding: 4px; border-radius: 999px; border: 1px solid var(--line); }
-    .tab {
-      background: none; border: none; color: var(--muted); cursor: pointer;
-      padding: 9px 18px; border-radius: 999px; font-size: 0.98rem; font-weight: 600;
-      transition: color 0.2s, background 0.2s;
-    }
-    .tab:hover { color: var(--text); }
-    .tab.active { color: #07080f; background: linear-gradient(90deg, var(--cyan), #7cf3ff); box-shadow: 0 0 20px rgba(34, 228, 255, 0.45); }
-
-    main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px 80px; }
-    .page { display: none; }
-    .page.active { display: block; animation: pageIn 0.5s ease; }
-    @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-
-    /* ---------- Accueil ---------- */
-    .hero { text-align: center; padding: 80px 0 56px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
-      background: rgba(61, 255, 154, 0.1); color: var(--green); border: 1px solid rgba(61, 255, 154, 0.3);
-    }
-    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
-    @keyframes pulse { 50% { opacity: 0.3; } }
-    .hero h1 {
-      font-size: clamp(2.6rem, 8vw, 5.2rem); font-weight: 900; line-height: 1.05;
-      letter-spacing: -2px; margin: 22px 0 18px;
-    }
-    .grad {
-      background: linear-gradient(90deg, var(--cyan), #8a7dff 45%, var(--pink), var(--cyan));
-      background-size: 200% auto;
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: shine 6s linear infinite;
-    }
-    @keyframes shine { to { background-position: 200% center; } }
-    .hero p { text-shadow: 0 2px 14px rgba(5, 4, 13, 0.9); color: #c4c9ea; font-size: clamp(1.05rem, 2.4vw, 1.25rem); max-width: 620px; margin: 0 auto; line-height: 1.6; }
-    .typed { color: var(--text); font-weight: 600; border-right: 2px solid var(--cyan); padding-right: 3px; animation: caret 0.8s step-end infinite; }
-    @keyframes caret { 50% { border-color: transparent; } }
-    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
-
-    .stats { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 48px; }
-    .stat {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
-      padding: 16px 26px; min-width: 140px; backdrop-filter: blur(10px);
-    }
-    .stat b { display: block; font-size: 2rem; font-weight: 900; }
-    .stat span { color: var(--muted); font-size: 0.9rem; }
-
-    /* ---------- Boutons ---------- */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 24px; border-radius: 14px; font-weight: 800; font-size: 1.02rem;
-      text-decoration: none; cursor: pointer; border: none; transition: transform 0.15s, box-shadow 0.2s, filter 0.2s, background 0.2s;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-play { background: linear-gradient(90deg, var(--yellow), #ffae00); color: #1a1200; box-shadow: 0 6px 24px rgba(255, 196, 0, 0.35); }
-    .btn-play:hover { filter: brightness(1.08); box-shadow: 0 8px 32px rgba(255, 196, 0, 0.55); }
-    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--line); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.12); }
-
-    /* ---------- Jeux ---------- */
-    .section-title { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; scroll-margin-top: 90px; }
-    .section-title h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: -1px; }
-    .section-title p { color: var(--muted); }
-
-    .games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
-    .game {
-      --glow: 34, 228, 255;
-      position: relative; border-radius: var(--radius); overflow: hidden;
-      background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px);
-      display: flex; flex-direction: column;
-      transition: opacity 0.6s, transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s, border-color 0.35s;
-      opacity: 0; transform: translateY(30px);
-    }
-    .game.visible { opacity: 1; transform: none; }
-    .game.visible:hover { transform: translateY(-8px); border-color: rgba(var(--glow), 0.6); box-shadow: 0 20px 50px -10px rgba(var(--glow), 0.45); }
-    .cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
-    .cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
-    .game:hover .cover img { transform: scale(1.07); }
-    .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(7, 8, 15, 0.85)); }
-    .cover .num {
-      position: absolute; top: 14px; left: 14px; z-index: 2;
-      font-family: "Outfit"; font-weight: 900; font-size: 0.85rem;
-      background: rgba(7, 8, 15, 0.7); backdrop-filter: blur(6px);
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
-    }
-    .cover .emoji { position: absolute; bottom: 12px; right: 16px; z-index: 2; font-size: 2.6rem; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); transition: transform 0.4s; }
-    .game:hover .emoji { transform: rotate(-10deg) scale(1.15); }
-    .g-body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag { font-size: 0.75rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: rgba(var(--glow), 0.12); color: rgb(var(--glow)); border: 1px solid rgba(var(--glow), 0.3); }
-    .game h3 { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.5px; }
-    .game p { color: var(--muted); line-height: 1.6; flex: 1; }
-    .game.vortex { grid-column: 1 / -1; --glow: 255, 122, 60; flex-direction: row; border-color: rgba(255,122,60,.55); box-shadow: 0 0 60px -12px rgba(255,122,60,.55); }
-    .game.vortex .vcover { position: relative; flex: 0 0 min(340px, 40%); aspect-ratio: 3 / 4; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #3a1f5e 0%, #1d1730 55%, #130f1d 100%); }
-    .game.vortex .vcover img.vshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: none; }
-    .game.vortex .vcover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 70%, rgba(7,8,15,.7)); }
-    .game.vortex .new { z-index: 2; }
-    .game.vortex .new { position: absolute; bottom: 14px; left: 14px; font-family: "Outfit"; font-weight: 900; font-size: .8rem; letter-spacing: .5px; color: #05060d; background: linear-gradient(90deg, var(--yellow), #ff7a3c); padding: 6px 12px; border-radius: 999px; }
-    .game.vortex .g-body { justify-content: center; padding: 28px; }
-    .game.vortex h3 { font-size: 2.2rem; }
-    .game.vortex .btn-play { font-size: 1.1rem; padding: 16px 22px; }
-    @media (max-width: 640px) {
-      .game.vortex { flex-direction: column; }
-      .game.vortex .vcover { flex: none; width: 100%; aspect-ratio: 3 / 4; }
-    }
-    .g-actions { display: flex; gap: 10px; margin-top: 6px; }
-    .g-actions .btn-play { flex: 1; }
-
-    /* ---------- CV ---------- */
-    .cv { max-width: 860px; margin: 0 auto; padding-top: 60px; display: grid; gap: 22px; }
-    .cv-head {
-      display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
-      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 32px; backdrop-filter: blur(10px); position: relative; overflow: hidden;
-    }
-    .cv-head::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(34,228,255,0.12), transparent 40%, rgba(255,61,139,0.12)); pointer-events: none; }
-    .avatar {
-      width: 112px; height: 112px; border-radius: 28px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--cyan), #8a7dff, var(--pink));
-      display: flex; align-items: center; justify-content: center; font-size: 3.4rem;
-      box-shadow: 0 10px 40px rgba(138, 125, 255, 0.45);
-    }
-    .cv-head h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 900; letter-spacing: -1px; }
-    .cv-head p { color: var(--muted); margin-top: 6px; font-size: 1.05rem; }
-    .cv-head .pill { margin-top: 12px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    .block { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; backdrop-filter: blur(10px); }
-    .block h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
-    .block p { line-height: 1.75; color: #d5d8f0; }
-    .block ul { list-style: none; display: grid; gap: 10px; }
-    .block li { line-height: 1.6; color: #d5d8f0; padding-left: 28px; position: relative; }
-    .block li::before { content: "✦"; position: absolute; left: 4px; color: var(--cyan); }
-    .skill { margin-bottom: 14px; }
-    .skill:last-child { margin-bottom: 0; }
-    .skill-top { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; font-weight: 600; }
-    .skill-top span:last-child { color: var(--muted); font-weight: 500; }
-    .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; }
-    .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--pink)); transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
-    .step { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding-bottom: 20px; position: relative; }
-    .step:last-child { padding-bottom: 0; }
-    .step::before { content: ""; position: absolute; left: 25px; top: 52px; bottom: 0; width: 2px; background: var(--line); }
-    .step:last-child::before { display: none; }
-    .step .ico { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
-    .step h3 { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
-    .step p { color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin-top: 2px; }
-
-    /* ---------- Pied de page ---------- */
-    .foot-cv { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(34,228,255,.5); text-underline-offset: 3px; }
-    .foot-cv:hover { color: var(--cyan); }
-    footer { border-top: 1px solid var(--line); background: rgba(7, 8, 15, 0.7); backdrop-filter: blur(10px); }
-    .foot { max-width: 1180px; margin: 0 auto; padding: 28px 16px; display: flex; justify-content: center; text-align: center; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); }
-    .foot strong { color: var(--text); font-family: "Outfit"; font-size: 1.1rem; }
-    .foot a { color: var(--muted); text-decoration: none; }
-    .foot a:hover { color: var(--cyan); }
-
-    /* ---------- Mobile ---------- */
-    @media (max-width: 820px) {
-      .games, .grid2 { grid-template-columns: 1fr; }
-      .hero { padding: 50px 0 40px; }
-      .cv { padding-top: 36px; }
-      .cv-head { padding: 24px; }
-      .foot { justify-content: center; text-align: center; }
-    }
-    @media (max-width: 420px) {
-      .logo { font-size: 1.3rem; }
-      .tab { padding: 8px 12px; font-size: 0.9rem; }
-      .stat { min-width: 0; flex: 1 1 40%; padding: 14px; }
-      .g-body { padding: 18px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .game { opacity: 1; transform: none; }
-    }
-    #banner { position: relative; z-index: 60; text-align: center; padding: 10px 16px; font-weight: 600; font-size: .95rem; color: #05060d; background: linear-gradient(90deg, var(--cyan), var(--pink)); }
-    #maint { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(5, 4, 13, .94); padding: 20px; text-align: center; }
-    #maint[hidden], #banner[hidden] { display: none; }
-    #maint .mbox { max-width: 460px; } #maint h2 { font-family: 'Outfit', sans-serif; font-size: 2rem; margin: 10px 0; } #maint p { color: var(--muted); }
-    .cover .new { position: absolute; top: 14px; right: 14px; z-index: 3; background: var(--yellow); color: #05060d; font-weight: 800; font-size: .7rem; letter-spacing: .06em; padding: 4px 9px; border-radius: 999px; }
-    .pwmask { -webkit-text-security: disc; text-security: disc; } .pwmask.shown { -webkit-text-security: none; text-security: none; }
-    @media (max-width: 640px) { nav { gap: 8px; padding: 12px; } .logo { font-size: 1.3rem; white-space: nowrap; } .tab { white-space: nowrap; padding: 8px 11px; font-size: .85rem; } .tabs { flex-shrink: 1; } }
-    :root { --av-base: #22e4ff; }   /* couleur de base des avatars sans photo (la même pour tout le monde) */
-    @media (max-width: 640px) { .pf-name { font-size: 1.5rem; } .pf-av { width: 76px; height: 76px; font-size: 2.4rem; } .pf-card { padding: 16px; } }
-    @media (max-width: 520px) { .tab { padding: 7px 9px; font-size: .8rem; } .tab:not(.active) .tl { display: none; } .logo { font-size: 1.15rem; } }
-    /* Téléphones : le flou d'arrière-plan et l'animation coûtent trop cher pendant le défilement rapide
-       (zones blanches ou grises qui apparaissent) : on les remplace par des fonds opaques. */
-    @media (pointer: coarse), (max-width: 820px) {
-      :root { --panel: rgba(20, 22, 44, 0.94); }
-      header, footer, .stat, .game, .cv-card, .block, .tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-      header { background: rgba(7, 8, 15, 0.96); }
-      .game, .stat, .block, .pf-card { box-shadow: none; }
-      #bg { transform: translateZ(0); }
-    }
-  </style>
+  <link rel="preload" href="fonts/kanit800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/cadre.js"></script>
 </head>
-<body>
-  <canvas id="bg"></canvas>
-  <div class="vignette"></div>
-
-
+<body data-page="jeux">
+  <div id="fond" aria-hidden="true"><i></i><i></i></div>
   <div id="banner" hidden></div>
-  <div id="maint" hidden><div class="mbox"><div style="font-size:3rem">🛠️</div><h2>Site en maintenance</h2><p id="maint-text"></p></div></div>
-  <header>
-    <nav>
-      <a class="logo" href="#jeux" data-go="jeux">Tim<span>-dev</span></a>
-      <div class="tabs">
-        <button class="tab active" data-page="jeux">🏠 <span class="tl">Accueil</span></button>
-      </div>
-    </nav>
+  <div id="maint" hidden><div><h2>Site en maintenance</h2><p id="maint-text"></p></div></div>
+
+  <header class="haut">
+    <a class="logo" href="#jeux">Tim-dev</a>
   </header>
 
   <main>
-    <!-- ========== PAGE JEUX ========== -->
-    <section id="jeux" class="page active">
-      <div class="hero">
-        <span class="pill"><span class="dot"></span>11 jeux jouables gratuitement</span>
-        <h1>Salut, moi c'est<br><span class="grad">Timothée</span> 👋</h1>
-        <p>J'ai 15 ans et je crée <span class="typed" id="typed"></span><br>Tous mes jeux se jouent directement dans ton navigateur, sans rien installer.</p>
-        <div class="hero-cta">
-          <a class="btn btn-play" href="#liste">🎮 Voir mes jeux</a>
-        </div>
-        <div class="stats">
-          <div class="stat"><b class="grad" data-count="11">0</b><span>jeux créés</span></div>
-          <div class="stat"><b class="grad" data-count="3">0</b><span>jeux en 3D</span></div>
-          <div class="stat"><b class="grad" data-count="15">0</b><span>ans</span></div>
-          <div class="stat"><b class="grad">∞</b><span>bugs corrigés</span></div>
-        </div>
+    <section id="jeux" class="page">
+      <div class="intro">
+        <h1>Choisis ton jeu</h1>
+        <p>Salut, moi c'est Tim. J'ai créé <span id="nb">tous ces jeux</span>. Ils sont gratuits et s'ouvrent sans rien installer.</p>
+        <button type="button" class="btn encre" id="hasard">Choisis pour moi</button>
       </div>
-
-      <div class="section-title" id="liste">
-        <h2>Mes jeux 🕹️</h2>
-        <p>Clique sur « Jouer » pour lancer un jeu.</p>
-      </div>
-      <div class="games" id="games"></div>
+      <div id="bandes" role="list"></div>
+      <div id="fiche" aria-live="polite"></div>
     </section>
 
-    <!-- ========== PAGE CV ========== -->
+    <!-- ========== LE CV ========== -->
     <section id="cv" class="page">
       <div class="cv">
-        <div class="cv-head">
-          <div class="avatar">👨‍💻</div>
+        <header class="cv-tete">
+          <h1>Tim-dev</h1>
+          <p>Développeur de jeux vidéo, toujours en train de créer un nouveau jeu.</p>
+        </header>
+        <div class="cv-corps">
           <div>
-            <h1>Timothée BERTRAND</h1>
-            <p>15 ans · Lycéen · Développeur de jeux vidéo</p>
-            <span class="pill"><span class="dot"></span>Toujours en train de créer un nouveau jeu</span>
+            <h2>Qui je suis</h2>
+            <p>Je suis passionné par les jeux vidéo. Au lieu de seulement y jouer, j'ai voulu comprendre comment ils sont fabriqués, alors j'ai commencé à créer les miens. Mon but : faire des jeux fun, simples à prendre en main, auxquels tout le monde peut jouer gratuitement.</p>
+            <h2>Mes objectifs</h2>
+            <p>Créer de nouveaux jeux, apprendre de nouveaux langages, et plus tard travailler dans le développement de jeux vidéo ou l'informatique.</p>
+          </div>
+          <div class="niv">
+            <h2>Mes jeux, mois par mois</h2>
+            <h3>Octobre <span>1 jeu</span></h3>
+            <ul class="puces"><li style="--g:255,210,63;--k:0">StormDrop</li></ul>
+            <h3>Novembre <span>4 jeux</span></h3>
+            <ul class="puces"><li style="--g:255,92,60;--k:1">NFS Dubai Ultimate</li><li style="--g:160,110,255;--k:2">Survival Battle</li><li style="--g:61,255,154;--k:3">Galactic Casino</li><li style="--g:40,190,200;--k:4">Échecs à trois dimensions</li></ul>
+            <h3>Décembre <span>6 jeux</span></h3>
+            <ul class="puces"><li style="--g:233,196,106;--k:5">Crown &amp; Stone</li><li style="--g:255,170,60;--k:6">Défense de base</li><li style="--g:255,197,49;--k:7">Cavale</li><li style="--g:255,90,43;--k:8">Head Clash</li><li style="--g:143,107,255;--k:9">Nuit Sans Fin</li><li style="--g:255,201,40;--k:10">Hill Rush</li></ul>
           </div>
         </div>
-
-        <div class="block">
-          <h2>🙋 Qui je suis</h2>
-          <p>Je suis un lycéen passionné par les jeux vidéo. Au lieu de seulement y jouer, j'ai voulu comprendre comment ils sont fabriqués… alors j'ai commencé à créer les miens ! Mon but : faire des jeux fun, simples à prendre en main, auxquels tout le monde peut jouer gratuitement.</p>
-        </div>
-
-        <div class="grid2">
-          <div class="block">
-            <h2>🛠️ Ce que je sais faire</h2>
-            <div class="skill"><div class="skill-top"><span>🌐 HTML</span><span>Bien</span></div><div class="bar"><i data-w="85"></i></div></div>
-            <div class="skill"><div class="skill-top"><span>🎨 CSS</span><span>Bien</span></div><div class="bar"><i data-w="80"></i></div></div>
-            <div class="skill"><div class="skill-top"><span>⚡ JavaScript</span><span>En progrès</span></div><div class="bar"><i data-w="70"></i></div></div>
-            <div class="skill"><div class="skill-top"><span>🧊 Three.js (3D)</span><span>En progrès</span></div><div class="bar"><i data-w="60"></i></div></div>
-            <div class="skill"><div class="skill-top"><span>🐙 GitHub</span><span>J'apprends</span></div><div class="bar"><i data-w="55"></i></div></div>
-            <div class="skill"><div class="skill-top"><span>🤖 Coder avec l'IA</span><span>Parfaitement</span></div><div class="bar"><i data-w="100"></i></div></div>
-          </div>
-
-          <div class="block">
-            <h2>💡 Ce que j'ai appris</h2>
-            <ul>
-              <li>Transformer une idée en vrai jeu, étape par étape</li>
-              <li>Trouver et corriger les bugs (et il y en a beaucoup 😅)</li>
-              <li>Faire de la 3D dans un navigateur</li>
-              <li>Mettre un site en ligne gratuitement avec GitHub Pages</li>
-              <li>Être patient et ne pas abandonner quand ça ne marche pas</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="block">
-          <h2>🏆 Mes projets</h2>
-          <div class="step"><div class="ico">🌩️</div><div><h3>StormDrop</h3><p>Un battle royale en 3D (Three.js), jouable dans le navigateur et installable sur téléphone.</p></div></div>
-          <div class="step"><div class="ico">🏎️</div><div><h3>NFS Dubai Ultimate</h3><p>Un jeu de conduite 3D en monde ouvert : grande carte, drifts, radars, GPS et garage pour améliorer sa voiture.</p></div></div>
-          <div class="step"><div class="ico">🧟</div><div><h3>Survival Battle</h3><p>Un jeu de survie 2D avec des vagues de zombies, des boss et des améliorations.</p></div></div>
-          <div class="step"><div class="ico">🎰</div><div><h3>Galactic Casino</h3><p>Un casino avec 5 mini-jeux et une boutique (crédits virtuels, pas de vrai argent).</p></div></div>
-          <div class="step"><div class="ico">♟️</div><div><h3>Échecs à trois dimensions</h3><p>Des échecs en 3D sur cinq plateaux superposés, avec un bot, un mode à deux et le jeu en ligne entre amis.</p></div></div>
-        </div>
-
-        <div class="block">
-          <h2>🎯 Mes objectifs</h2>
-          <p>Créer de nouveaux jeux, apprendre de nouveaux langages, et plus tard travailler dans le développement de jeux vidéo ou l'informatique.</p>
+        <h2>Mes projets</h2>
+        <div class="projets">
+          <a href="#jeux"><img src="img/stormdrop.jpg" alt="" loading="lazy"><b>StormDrop</b><span>Un battle royale en 3D (Three.js), jouable dans le navigateur et installable sur téléphone.</span></a>
+          <a href="#jeux"><img src="img/nfs-game.jpg" alt="" loading="lazy"><b>NFS Dubai Ultimate</b><span>Un jeu de conduite 3D en monde ouvert : grande carte, drifts, radars, GPS et garage pour améliorer sa voiture.</span></a>
+          <a href="#jeux"><img src="img/survival-battle.jpg" alt="" loading="lazy"><b>Survival Battle</b><span>Un jeu de survie 2D avec des vagues de zombies, des boss et des améliorations.</span></a>
+          <a href="#jeux"><img src="img/galactic-casino.jpg" alt="" loading="lazy"><b>Galactic Casino</b><span>Un casino avec 5 mini-jeux et une boutique (crédits virtuels, pas de vrai argent).</span></a>
+          <a href="#jeux"><img src="img/echecs-3d.jpg" alt="" loading="lazy"><b>Échecs à trois dimensions</b><span>Des échecs en 3D sur cinq plateaux superposés, avec un bot, un mode à deux et le jeu en ligne entre amis.</span></a>
         </div>
       </div>
     </section>
   </main>
 
-
-
-  <footer>
-    <div class="foot">
-      <div><span id="secret" style="cursor:default">©</span> <span id="year"></span> <button type="button" class="foot-cv" data-go="cv" title="Voir mon CV">Timothée BERTRAND</button> – Développeur</div>
-    </div>
-  </footer>
-
-
-  <script>
-    const GITHUB_USER = "timothee911";
-    const base = `https://${GITHUB_USER}.github.io`;
-
-    // Liste des jeux. Pour en ajouter un : copie un bloc et change les infos.
-    // "lien" = nom du dépôt GitHub, "image" = capture dans le dossier img/,
-    // "glow" = couleur de la lueur au survol (rouge, vert, bleu).
-    let jeux = [
-      {
-        nom: "StormDrop", emoji: "🌩️", image: "img/stormdrop.jpg", glow: "255, 210, 63",
-        lien: "StormDrop", tags: ["3D", "Battle royale", "Solo · Duo · Escouade"],
-        texte: "Un battle royale en 3D façon Fortnite, jouable directement dans le navigateur ! Saute sur l'île, ramasse des armes, construis, affronte les boss (Midas, Skye, Brutus…) et sois le dernier debout avant que la tempête se referme."
-      },
-      {
-        nom: "NFS Dubai Ultimate", emoji: "🏎️", image: "img/nfs-game.jpg", glow: "255, 92, 60",
-        lien: "nfs-game", tags: ["3D", "Monde ouvert", "Conduite"],
-        texte: "Un jeu de conduite 3D en monde ouvert : roule librement sur une grande carte avec des routes sinueuses, des montagnes, des lacs, une ville en 3D et un ciel après la pluie. Enchaîne drifts, hautes vitesses et frôlements du trafic (de vraies voitures en 3D) pour gagner des SP, flashe les radars, utilise le nitro et suis le GPS jusqu'aux planques. Dans le garage, conduis une Ferrari SF90 Spider, puis débloque la Koenigsegg One:1 avec tes SP, améliore ta voiture (moteur, turbo, pneus), change sa peinture, personnalise sa plaque et remplis les objectifs des Speedlistes."
-      },
-      {
-        nom: "Survival Battle", emoji: "🧟", image: "img/survival-battle.jpg", glow: "160, 110, 255",
-        lien: "survival-battle", tags: ["2D", "Survie", "Zombies & boss"],
-        texte: "Un jeu de survie en 2D : défends ta base contre des vagues de zombies et affronte des boss ! Choisis ta classe (Éclaireur, Tank, Ingénieur), améliore ta vitesse, ta santé et tes dégâts, et utilise les roquettes pour tenir le plus de vagues possible."
-      },
-      {
-        nom: "Galactic Casino", emoji: "🎰", image: "img/galactic-casino.jpg", glow: "61, 255, 154",
-        lien: "galactic-casino", tags: ["14 mini-jeux", "Succès et classement", "Sans vrai argent"],
-        texte: "Un casino spatial avec des crédits virtuels (aucun vrai argent !). 5 jeux : Crash, Mines, Canyon (pilote avec les flèches), Pile ou face et Dés. Gagne des crédits et dépense-les dans la boutique : thèmes, badges et Boost VIP."
-      },
-      {"nom": "Échecs à trois dimensions", "emoji": "♟️", "image": "img/echecs-3d.jpg", "glow": "40, 190, 200", "lien": "echecs-a-trois-dimensions", "tags": ["3D", "Échecs", "Multijoueur"], "texte": "Les échecs en 3D : cinq plateaux 5×5 superposés (niveaux A à E, 125 cases) et une pièce en plus, la licorne, qui se déplace en diagonale à travers les trois axes ! Joue les Blancs contre un bot (3 niveaux), à deux sur le même écran ou en ligne avec un ami grâce à un simple lien. Ton ELO monte comme aux échecs classiques, et il y a des puzzles du jour.", "visible": true, "nouveau": false},
-      {"nom": "Crown & Stone", "emoji": "🏰", "image": "img/crown-and-stone.jpg", "glow": "233, 196, 106", "lien": "crown-and-stone", "tags": ["3D", "Construction", "Médiéval"], "texte": "Construis ton propre château médiéval en 3D ! Récolte la pierre, le bois, le blé et l'or, monte ton hôtel de ville jusqu'au niveau 12, élève des remparts avec tours et archers, pose tes canons contre la muraille et entraîne ton armée : chevaliers, cavaliers, archers et balistes. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true},
-      {"nom": "Défense de base", "emoji": "🏰", "image": "img/defense-de-base.jpg", "glow": "255, 170, 60", "lien": "defense-de-base", "url": "defense-de-base/", "tags": ["2D", "Tower defense", "18 cartes"], "texte": "Un tower defense en 2D : des portails font apparaître des monstres qui suivent le chemin jusqu'à ton château. Pose des canons, mitrailleuses, lasers, lance-flammes, tours de glace et missiles, améliore-les, et déclenche le gel total ou la frappe nucléaire. 18 cartes, 3 difficultés et 30 vagues avec des boss : Golem, Reine araignée et Dragon ancien. Jouable sur téléphone, en mode paysage.", "visible": true, "nouveau": true},
-      {"nom": "Cavale", "emoji": "🚓", "image": "img/cavale.jpg", "glow": "255, 197, 49", "lien": "cavale", "url": "cavale/", "tags": ["3D", "Course-poursuite", "16 voitures"], "texte": "Une course-poursuite en 3D contre la police ! Fonce dans une ville colorée pleine de petits bâtiments, ramasse l'or, saute sur les tremplins et fais tomber les lampadaires. Ramasse 4 boosts (onde de choc, aimant, voiture explosive, ressort), sème patrouilles, motos, SWAT et hélicoptère, puis dépense ton or dans 16 voitures. Missions et cadeau du jour, et la Couronne pour multiplier ton or. Jouable sur ordinateur et sur téléphone, en mode paysage.", "visible": true, "nouveau": true},
-      {"nom": "Head Clash", "emoji": "⚽", "image": "img/head-clash.jpg", "glow": "255, 90, 43", "lien": "Head-Clash", "tags": ["2D", "Football", "2 joueurs"], "texte": "Un jeu de football arcade en 2D à grosses têtes ! Cours, saute, frappe de la tête ou du pied et marque plus de buts que l'adversaire en 60 secondes, avec but en or en cas d'égalité. 8 personnages avec chacun son super tir (boule de feu, ballon glacé, tornade, ballon géant…), 4 stades, des bonus sur le terrain et des pièces à gagner. Match rapide, tournoi de 8 ou duel à 2 joueurs sur le même écran. Jouable sur ordinateur et sur téléphone, en mode paysage."},
-      {"nom": "Nuit Sans Fin", "emoji": "🌙", "image": "img/nuit-sans-fin.jpg", "glow": "143, 107, 255", "lien": "nuit-sans-fin", "url": "nuit-sans-fin/", "tags": ["2D", "Survie", "4 héros"], "texte": "Un jeu de survie vu de dessus, dans une nuit pleine de monstres ! Ton héros attaque tout seul : tu te déplaces, tu esquives et tu ramasses les gemmes. À chaque niveau, choisis une carte parmi trois, combine 8 armes et fais-les évoluer. Tiens 10 minutes face à 20 vagues, 3 mini-boss et un boss final. 4 héros et une boutique d'améliorations permanentes. Jouable sur ordinateur et sur téléphone, en portrait ou en paysage.", "visible": true, "nouveau": true},
-      {"nom": "Hill Rush", "emoji": "🏔️", "image": "img/hill-rush.jpg", "glow": "255, 201, 40", "lien": "hill-rush", "url": "hill-rush/", "tags": ["2D", "Course", "14 véhicules"], "texte": "Un jeu de course de collines en 2D ! Accélère, freine et dose bien les gaz : si l'avant se lève trop, tu te retournes. Coupes contre trois adversaires dans six mondes, quatre mondes sans fin en Aventure, tremplins, ravins, grottes et chemins à deux étages. 14 véhicules à débloquer et à améliorer, coffres, épreuves du jour et un éditeur pour dessiner tes propres pistes au doigt. Jouable sur ordinateur et sur téléphone, en mode paysage.", "visible": true, "nouveau": true}
-    ];
-
-    // Protège le texte venant de data.json (évite de casser la page avec des < ou des ")
-    const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const safeGlow = g => /^\d{1,3}, ?\d{1,3}, ?\d{1,3}$/.test(String(g)) ? g : "34, 228, 255";
-    const safeUrl = u => /^[\w\-]+(\/[\w\-]+)*\/?$/.test(String(u || "")) ? String(u) : "";
-    // Cette copie vit dans le dossier sans-compte/ : les images et les jeux du site sont un niveau plus haut
-    const up = p => p;
-    const safeRepo = r => String(r || "").replace(/[^\w.\-]/g, "");
-    function renderGames() {
-      document.getElementById("games").innerHTML = `      <article class="game vortex">
-        <div class="vcover">
-          <span class="new">NOUVEAU</span>
-          <img class="vshot" src="img/vortex-apercu.jpg" alt="Aperçu de l'accueil de Vortex Games" loading="lazy">
-        </div>
-        <div class="g-body">
-          <div class="tags"><span class="tag">Plateforme de jeux</span><span class="tag">Comptes</span><span class="tag">Notes et avis</span></div>
-          <h3>Vortex Games</h3>
-          <p>Le nouveau site avec tous mes jeux au même endroit : une vraie boutique, une page pour chaque jeu, un compte pour sauvegarder ta progression, des notes et des commentaires.</p>
-          <div class="g-actions">
-            <a class="btn btn-play" href="https://timothee911.github.io/Vortex-Games/" target="_blank" rel="noopener">▶ Découvrir Vortex Games</a>
-          </div>
-        </div>
-      </article>
-` + jeux.filter(j => j.visible !== false).map((j, i) => `
-      <article class="game" style="--glow:${safeGlow(j.glow)}">
-        <div class="cover">
-          <span class="num">#${i + 1}</span>
-          ${j.nouveau ? '<span class="new">NOUVEAU</span>' : ""}
-          <img src="${esc(up(j.image))}" alt="Capture du jeu ${esc(j.nom)}" loading="lazy">
-          <span class="emoji">${esc(j.emoji)}</span>
-        </div>
-        <div class="g-body">
-          <div class="tags">${(j.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-          <h3>${esc(j.nom)}</h3>
-          <p>${esc(j.texte)}</p>
-          <div class="g-actions">
-            <a class="btn btn-play" href="${safeUrl(j.url) ? up(safeUrl(j.url)) : base + "/" + safeRepo(j.lien) + "/"}" target="_blank" rel="noopener">▶ Jouer</a>
-            <a class="btn btn-ghost" href="${safeUrl(j.url) ? "https://github.com/Timothee911/Tim-dev/tree/main/" + safeUrl(j.url) : "https://github.com/Timothee911/" + safeRepo(j.lien)}" target="_blank" rel="noopener" title="Voir le code sur GitHub">&lt;/&gt; Code</a>
-          </div>
-        </div>
-      </article>
-      `).join("");
-    }
-    renderGames();
-
-    // ----- Données modifiables depuis l'admin (data.json) : jeux, annonce, maintenance, GoatCounter -----
-    let SITE = { banner: { on: false, text: "", emoji: "📢" }, maintenance: { on: false, text: "" }, gc: "" };
-    let gcStarted = false;
-    function startGC(code) {
-      if (gcStarted || !/^[a-z0-9-]{2,40}$/.test(code || "") || /^(localhost|127\.)/.test(location.hostname)) return;
-      gcStarted = true;
-      const sc = document.createElement("script");
-      sc.async = true; sc.src = "https://gc.zgo.at/count.js";
-      sc.dataset.goatcounter = "https://" + code + ".goatcounter.com/count";
-      document.head.appendChild(sc);
-    }
-    function applyData(d) {
-      if (Array.isArray(d.games) && d.games.length) jeux = d.games;
-      SITE = { banner: Object.assign({ on: false, text: "", emoji: "📢" }, d.banner), maintenance: Object.assign({ on: false, text: "" }, d.maintenance), gc: d.gc || "" };
-      renderGames();
-      const vis = jeux.filter(j => j.visible !== false), n3 = vis.filter(j => (j.tags || []).includes("3D")).length;
-      const pill = document.querySelector(".pill"); if (pill) pill.lastChild.textContent = vis.length + " jeux jouables gratuitement";
-      const cs = document.querySelectorAll("[data-count]"); if (cs[0]) { cs[0].dataset.count = vis.length; cs[0].textContent = vis.length; } if (cs[1]) { cs[1].dataset.count = n3; cs[1].textContent = n3; }
-      const bn = document.getElementById("banner");
-      bn.hidden = !(SITE.banner.on && SITE.banner.text); bn.textContent = (SITE.banner.emoji ? SITE.banner.emoji + " " : "") + SITE.banner.text;
-      const mt = document.getElementById("maint");
-      mt.hidden = !SITE.maintenance.on; document.getElementById("maint-text").textContent = SITE.maintenance.text || "Le site revient très bientôt !";
-      document.querySelectorAll(".game:not(.visible)").forEach(g => g.classList.add("visible"));
-      startGC(SITE.gc);
-    }
-    fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d) applyData(d); }).catch(() => {});
-
-    // ----- Apparition des cartes au défilement -----
-    const io = new IntersectionObserver(entries => entries.forEach((e, k) => {
-      if (e.isIntersecting) { setTimeout(() => e.target.classList.add("visible"), k * 120); io.unobserve(e.target); }
-    }), { threshold: 0.15 });
-    function revealGames() { document.querySelectorAll(".game:not(.visible)").forEach(g => io.observe(g)); }
-
-    // ----- Onglets -----
-    function show(page) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
-      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === page));
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (page === "cv") setTimeout(() => document.querySelectorAll(".bar i").forEach(b => b.style.width = b.dataset.w + "%"), 150);
-      else revealGames();
-      history.replaceState(null, "", "#" + page);
-    }
-    document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
-    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); show(b.dataset.go); }));
-    revealGames();
-
-    // ----- Texte qui s'écrit tout seul -----
-    const mots = ["des jeux vidéo 🎮", "des mondes en 3D 🌍", "des courses de voitures 🏎️", "des combats de zombies 🧟"];
-    const typed = document.getElementById("typed");
-    let m = 0, c = 0, del = false;
-    (function type() {
-      const w = [...mots[m]];
-      typed.textContent = w.slice(0, c).join("");
-      if (!del && c < w.length) c++;
-      else if (del && c > 0) c--;
-      else if (!del) { del = true; return setTimeout(type, 1600); }
-      else { del = false; m = (m + 1) % mots.length; }
-      setTimeout(type, del ? 40 : 75);
-    })();
-
-    // ----- Compteurs -----
-    document.querySelectorAll("[data-count]").forEach(el => {
-      const end = +el.dataset.count; let n = 0;
-      const t = setInterval(() => { el.textContent = ++n; if (n >= end) clearInterval(t); }, 900 / end);
-    });
-
-    // ----- Fond : ville cyberpunk de nuit, aurore, étoiles filantes et lucioles -----
-    const cvs = document.getElementById("bg"), ctx = cvs.getContext("2d");
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const NEON = ["#22e4ff", "#ff3d8b", "#a66bff", "#ffd23f"];
-    let W, H, D, stars = [], layers = [], bits = [], shoot = null, tt = 0;
-    function makeCity(speed, hMin, hMax, color, lit) {
-      const items = []; let x = 0;
-      while (x < innerWidth * 2.2) {
-        const w = 30 + Math.random() * 70, h = hMin + Math.random() * (hMax - hMin);
-        const wins = [];
-        if (lit) for (let wy = 14; wy < h - 8; wy += 12) for (let wx = 7; wx < w - 7; wx += 11) if (Math.random() < 0.32) wins.push([wx, wy, NEON[(Math.random() * 4) | 0], Math.random()]);
-        items.push({ x, w, h, wins, antenna: Math.random() < 0.25 }); x += w + Math.random() * 6;
-      }
-      return { items, span: x, speed, color, lit, off: 0 };
-    }
-    // Téléphone : moins de détails, résolution réduite, pause pendant le défilement (évite les saccades et les zones vides)
-    const MOBILE = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
-    let lastW = 0, scrollPause = 0, skip = false;
-    addEventListener("scroll", () => { scrollPause = performance.now() + 220; }, { passive: true });
-    function resize() {
-      // Sur téléphone, la barre d'adresse qui apparaît/disparaît change seulement la hauteur : on ne recrée pas tout le décor
-      if (lastW && Math.abs(innerWidth - lastW) < 2 && layers.length) { H = cvs.height = innerHeight * D; return; }
-      lastW = innerWidth;
-      D = MOBILE ? Math.min(devicePixelRatio || 1, 1.25) : Math.min(devicePixelRatio || 1, 2);
-      W = cvs.width = innerWidth * D; H = cvs.height = innerHeight * D;
-      stars = Array.from({ length: MOBILE ? 60 : Math.min(160, Math.round(innerWidth / 8)) }, () => ({
-        x: Math.random() * W, y: Math.random() * H * 0.7, r: (Math.random() * 1.2 + 0.3) * D, a: Math.random() * 6, v: Math.random() * 0.02 + 0.005 }));
-      bits = Array.from({ length: MOBILE ? 10 : 28 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 2 + 1) * D, v: (Math.random() * 0.25 + 0.08) * D, c: NEON[(Math.random() * 4) | 0], p: Math.random() * 6 }));
-      layers = [makeCity(0.08, 90, 210, "#0d0a24", false), makeCity(0.18, 70, 170, "#0a0820", true), makeCity(0.34, 50, 130, "#060512", true)];
-      if (calm) frame();
-    }
-    function frame() {
-      if (MOBILE && !calm) {
-        // pendant le défilement : on garde l'image précédente ; sinon 30 images/s au lieu de 60
-        if (performance.now() < scrollPause || (skip = !skip)) { requestAnimationFrame(frame); return; }
-      }
-      tt += MOBILE ? 0.032 : 0.016; ctx.clearRect(0, 0, W, H);
-      const hz = H * 0.86;
-
-      // Aurore : grands halos colorés qui ondulent
-      [["34,228,255", 0.2, 0.18], ["166,107,255", 0.55, 0.2], ["255,61,139", 0.85, 0.16]].forEach(([c, px, a], i) => {
-        const x = W * (px + Math.sin(tt * 0.25 + i * 2) * 0.08), y = H * (0.28 + Math.cos(tt * 0.2 + i) * 0.05), r = Math.max(W, H) * 0.42;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(${c}, ${a})`); g.addColorStop(1, `rgba(${c}, 0)`);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      });
-
-      // Étoiles
-      ctx.fillStyle = "#fff";
-      for (const s of stars) { s.a += s.v; ctx.globalAlpha = (0.2 + Math.abs(Math.sin(s.a)) * 0.7) * (1 - s.y / hz * 0.7); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); }
-      ctx.globalAlpha = 1;
-
-      // Étoile filante de temps en temps
-      if (!shoot && !calm && Math.random() < 0.004) shoot = { x: Math.random() * W * 0.8, y: Math.random() * H * 0.3, l: 0 };
-      if (shoot) {
-        shoot.l += 0.03; const sx = shoot.x + shoot.l * W * 0.25, sy = shoot.y + shoot.l * H * 0.12;
-        const g = ctx.createLinearGradient(sx - 90 * D, sy - 45 * D, sx, sy); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,0.9)");
-        ctx.strokeStyle = g; ctx.lineWidth = 2 * D; ctx.beginPath(); ctx.moveTo(sx - 90 * D, sy - 45 * D); ctx.lineTo(sx, sy); ctx.stroke();
-        if (shoot.l > 1) shoot = null;
-      }
-
-      // Lune
-      const mx = W * 0.82, my = H * 0.2, mr = Math.min(W, H) * 0.06;
-      const mg = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3); mg.addColorStop(0, "rgba(200,220,255,0.35)"); mg.addColorStop(1, "rgba(200,220,255,0)");
-      ctx.fillStyle = mg; ctx.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);
-      ctx.fillStyle = "rgba(225,235,255,0.85)"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.3); ctx.fill();
-
-      // Brume derrière la ville
-      const haze = ctx.createLinearGradient(0, hz - H * 0.3, 0, hz);
-      haze.addColorStop(0, "rgba(255,61,139,0)"); haze.addColorStop(1, "rgba(255,61,139,0.22)");
-      ctx.fillStyle = haze; ctx.fillRect(0, hz - H * 0.3, W, H * 0.3);
-
-      // Trois plans de gratte-ciel qui défilent doucement (parallaxe)
-      for (const L of layers) {
-        if (!calm) L.off = (L.off + L.speed) % L.span;
-        for (const b of L.items) {
-          for (const shift of [0, L.span]) {
-            const x = (b.x - L.off + shift) * D; const x2 = x < -b.w * D ? x + L.span * D : x;
-            if (x2 > W || x2 + b.w * D < 0) continue;
-            ctx.fillStyle = L.color; ctx.fillRect(x2, hz - b.h * D, b.w * D, b.h * D + 2);
-            if (b.antenna) { ctx.fillRect(x2 + b.w * D / 2 - D, hz - b.h * D - 22 * D, 2 * D, 22 * D); }
-            if (L.lit) for (const w of b.wins) { ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(tt * 0.6 + w[3] * 9)); ctx.fillStyle = w[2]; ctx.fillRect(x2 + w[0] * D, hz - b.h * D + w[1] * D, 3 * D, 4 * D); }
-            ctx.globalAlpha = 1;
-          }
-        }
-      }
-      // Rue avec reflet néon
-      const st = ctx.createLinearGradient(0, hz, 0, H); st.addColorStop(0, "rgba(34,228,255,0.18)"); st.addColorStop(0.15, "rgba(10,8,32,0.9)"); st.addColorStop(1, "rgba(5,4,13,1)");
-      ctx.fillStyle = st; ctx.fillRect(0, hz, W, H - hz);
-      ctx.strokeStyle = "rgba(34,228,255,0.9)"; ctx.lineWidth = 2 * D; ctx.shadowColor = "#22e4ff"; ctx.shadowBlur = 16 * D;
-      ctx.beginPath(); ctx.moveTo(0, hz + 1); ctx.lineTo(W, hz + 1); ctx.stroke(); ctx.shadowBlur = 0;
-
-      // Traînées de lumière de voitures sur la rue
-      for (let i = 0; i < 3; i++) {
-        const dir = i % 2 ? -1 : 1, p = ((tt * (0.12 + i * 0.05) * dir + i * 0.37) % 1 + 1) % 1, x = p * (W + 300 * D) - 150 * D, y = hz + (H - hz) * (0.12 + i * 0.1);
-        const g = ctx.createLinearGradient(x - dir * 140 * D, y, x, y); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, i % 2 ? "rgba(255,61,139,0.9)" : "rgba(255,230,160,0.9)");
-        ctx.strokeStyle = g; ctx.lineWidth = 3 * D; ctx.beginPath(); ctx.moveTo(x - dir * 140 * D, y); ctx.lineTo(x, y); ctx.stroke();
-      }
-
-      // Lucioles néon qui montent
-      for (const p of bits) {
-        if (!calm) { p.y -= p.v; p.x += Math.sin(tt + p.p) * 0.3 * D; if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; } }
-        ctx.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(tt + p.p)); ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10 * D;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
-      }
-      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-      if (!calm) requestAnimationFrame(frame);
-    }
-    addEventListener("resize", resize); resize();
-    if (!calm) frame();
-
-
-    // Ouvre directement le CV si l'adresse finit par #cv
-    if (location.hash === "#cv") show("cv");
-        addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["cv", "jeux"].includes(h) && !document.getElementById(h).classList.contains("active")) show(h); });
-    document.getElementById("year").textContent = new Date().getFullYear();
-  
-
-  </script>
+  <footer class="bas"><span id="secret">©</span> <span id="year"></span> <a href="#cv" title="Voir mon CV">Tim-dev</a>, développeur de jeux vidéo</footer>
+  <noscript><p class="nojs">Active JavaScript pour voir les jeux.</p></noscript>
+  <script type="module" src="js/site.js"></script>
 </body>
 </html>
