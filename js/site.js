@@ -76,5 +76,7 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   if (/^[a-z0-9-]{2,40}$/.test(d.gc || '') && !/^(localhost|127\.)/.test(location.hostname)) { const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://' + d.gc + '.goatcounter.com/count'; document.head.append(s); }
 }).catch(() => { if (!jeux.length) { jeux = [VORTEX]; monte(); $('#nb').textContent = 'plusieurs jeux'; fiche.innerHTML = '<p>La liste des jeux n\'a pas pu se charger. Recharge la page.</p>'; } });
 
+// Le bouton de l'application ne sert à rien dans l'application elle-même, ni sur iPhone
+if (window.Appli || /iPhone|iPad|iPod/.test(navigator.userAgent)) $('#appli').hidden = true;
 $('#year').textContent = new Date().getFullYear();
 page();

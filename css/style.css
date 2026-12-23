@@ -25,7 +25,7 @@ h1, h2, h3, .logo { margin: 0; font: italic 800 1em/1 Kanit, Onest, sans-serif; 
 .btn.encre { --c: var(--encre); --o: rgba(255, 255, 255, .75); color: var(--blanc); } .btn.jouer { --c: rgb(var(--g)); --o: var(--blanc); }
 .rang { display: flex; flex-wrap: wrap; gap: 18px; }
 
-.haut { padding: 18px var(--m) 0; } .logo { display: inline-block; font-size: 30px; text-decoration: none; }
+.haut { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--m) 0; } #appli { min-height: 44px; margin-right: 6px; padding: 0 20px; font-size: 17px; --o: var(--encre); } .logo { display: inline-block; font-size: 30px; text-decoration: none; }
 #banner { padding: 10px 18px; text-align: center; font-weight: 700; background: var(--encre); color: var(--blanc); }
 #maint { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; padding: 24px; text-align: center; background: var(--fond); } #maint h2 { font-size: 40px; margin-bottom: 10px; }
 .page { display: none; scroll-margin-top: 300px; } body[data-page=jeux] #jeux, body[data-page=cv] #cv { display: block; }
