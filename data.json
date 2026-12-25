@@ -167,6 +167,22 @@
       "texte": "Un jeu de course de collines en 2D ! Accélère, freine et dose bien les gaz : si l'avant se lève trop, tu te retournes. Coupes contre trois adversaires dans six mondes, quatre mondes sans fin en Aventure, tremplins, ravins, grottes et chemins à deux étages. 14 véhicules à débloquer et à améliorer, coffres, épreuves du jour et un éditeur pour dessiner tes propres pistes au doigt. Jouable sur ordinateur et sur téléphone, en mode paysage.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "La Garde du Petit Roi",
+      "emoji": "👑",
+      "image": "img/petit-roi.jpg",
+      "glow": "90, 160, 255",
+      "lien": "petit-roi",
+      "url": "petit-roi/",
+      "tags": [
+        "2D",
+        "Tower defense",
+        "3 arènes"
+      ],
+      "texte": "Un tower defense en vue du dessus : tu es un petit roi à cheval qui tire sans arrêt, et des vagues de monstres montent vers ton château. Paie les cases au sol pour construire des tours, des remparts et améliorer ton château, puis affronte des géants, des mini-boss et des boss dans trois arènes de plus en plus dures. Un lobby avec boutique, coffres, styles de héros et de bâtiments, amis et passe de combat. Jouable sur ordinateur (ZQSD ou flèches) et sur téléphone.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {
