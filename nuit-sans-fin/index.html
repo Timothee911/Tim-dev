@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>/* Sur le site Vortex Games : compte et sauvegarde Vortex Games. Ouvert seul, le fichier n'en a pas besoin. */
+<script>/* Sur le site Night Ghost Games : compte et sauvegarde Night Ghost Games. Ouvert seul, le fichier n'en a pas besoin. */
 if(location.hostname==='timothee911.github.io'&&!/^\/tim-dev\//i.test(location.pathname))document.write('<script src="/Vortex-Games/tim-account.js?v=4" data-game="nuit-sans-fin" data-keys="nuit-sans-fin-v1"><\/script>')</script>
 <title>Nuit Sans Fin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%233a2a9c'/%3E%3Cstop offset='1' stop-color='%23120b3e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23a)'/%3E%3Ccircle cx='32' cy='33' r='21' fill='%23ffd9b8'/%3E%3Ccircle cx='24' cy='25' r='4' fill='%23eebb9c'/%3E%3Ccircle cx='43' cy='40' r='5' fill='%23eebb9c'/%3E%3Cpath d='M49 9 31 35l-6-4-3 4 6 4-6 8 4 3 6-8 6 4 3-4-6-4 18-26z' fill='%232fd3ff' stroke='%23120b3e' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -201,7 +201,7 @@ body:not([data-ecran=jeu]) #annonce,body:not([data-ecran=jeu]) #indice{visibilit
   .fiche{padding:11px 13px;gap:7px}.fiche h3{font-size:26px}.fiche p{font-size:13.5px;line-height:1.25}.fiche .btn{min-height:48px;font-size:21px}.fiche .arme small{display:none}.fiche .arme img{width:30px;height:30px}.onglets button{aspect-ratio:1/.72}
 }
 @media(max-width:359px){.recettes div{grid-template-columns:32px 8px 26px 14px 32px 1fr;font-size:13px}.recettes b{font-size:15.5px}.moi .tet{width:44px;height:44px}.moi{gap:7px}.temps{padding:0 6px}#h-temps{font-size:30px}}
-/* badge de profil Vortex Games (présent seulement sur le site) */
+/* badge de profil Night Ghost Games (présent seulement sur le site) */
 body #tim-acc{left:calc(var(--m) + var(--sg))!important;top:calc(12px + var(--sh))!important}
 body:not([data-ecran=menu]) #tim-acc{display:none}
 body #tim-acc .b{height:44px;padding:0 14px 0 9px;border:0;border-radius:13px;background:#130e3bd9;box-shadow:inset 0 0 0 1.5px var(--trait);opacity:1;font:600 15px Barlow,sans-serif}
@@ -420,6 +420,8 @@ const sauv = (() => {
       for (const k in base.records) base.records[k] = num(l.records && l.records[k]);
       for (const k in HEROS) if (Array.isArray(l.heros) && l.heros.includes(k) && !base.heros.includes(k)) base.heros.push(k);
       if (base.heros.includes(l.choix)) base.choix = l.choix;
+      const q = l.encours, r = base.records;   // partie fermée avant la fin
+      if (q && typeof q === 'object') { base.pieces += Math.floor(num(q.pieces)); r.temps = Math.max(r.temps, num(q.temps)); r.kills = Math.max(r.kills, num(q.kills)); r.niveau = Math.max(r.niveau, num(q.niveau)); r.total += num(q.kills); r.parties++; if (q.v) r.victoires++; base.repris = true; }
     }
   } catch (e) { /* stockage absent ou illisible : on repart de zéro */ }
   return base;
@@ -1736,8 +1738,15 @@ function pause() {
   $('p-bonus').innerHTML = Object.keys(G.passifs).map(k => `<span><img alt="" src="${icone(k)}">${PASSIFS[k].nom} ${G.passifs[k]}</span>`).join(''); montrer('pause');
 }
 function reprendre() { if (G.etat === 'pause') montrer('jeu'); }
+/* Partie en cours : si la page se ferme, les gains sont notés dans la sauvegarde et comptés à la prochaine ouverture. Si on revient, la note est effacée et la partie continue. */
+const primes = v => [G.pieces, Math.floor(Math.min(G.t, DUREE) / 60 * 7), Math.floor(G.kills / 40), G.elites * 3, v ? 200 : 0];
+function noterPartie() { if (!G.hero || !['jeu', 'niveau', 'pause'].includes(G.etat)) return; const v = !!(G.fin && G.fin.v); sauv.encours = { pieces: Math.round(primes(v).reduce((s, x) => s + x, 0) * G.base.or), temps: G.t, kills: G.kills, niveau: G.niv, v }; sauver(); }
+function effacerNote() { if (sauv.encours) { delete sauv.encours; sauver(); } }
+addEventListener('pagehide', noterPartie); addEventListener('pageshow', e => { if (e.persisted) effacerNote(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) noterPartie(); else effacerNote(); });
+if (sauv.repris) { delete sauv.repris; sauver(); }
 function terminer() {
-  const v = !!(G.fin && G.fin.v), r = sauv.records, t = G.t, prime = [G.pieces, Math.floor(Math.min(t, DUREE) / 60 * 7), Math.floor(G.kills / 40), G.elites * 3, v ? 200 : 0];
+  const v = !!(G.fin && G.fin.v), r = sauv.records, t = G.t, prime = primes(v); delete sauv.encours;
   const total = Math.round(prime.reduce((s, x) => s + x, 0) * G.base.or), bat = (k, n) => { const b = n > r[k]; if (b) r[k] = n; return b; }, deja = r.parties > 0;
   const nt = bat('temps', t), nk = bat('kills', G.kills), nn = bat('niveau', G.niv); r.parties++; r.total += G.kills; if (v) r.victoires++; sauv.pieces += total;
   const neufs = Object.keys(HEROS).filter(k => !sauv.heros.includes(k) && HEROS[k].ok(sauv)); sauv.heros.push(...neufs); sauver();

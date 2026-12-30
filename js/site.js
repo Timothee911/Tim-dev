@@ -10,11 +10,11 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = ma
 
 /* Grande illustration de chaque jeu : [fichier, endroit intéressant de l'image en %, vidéo]. Un nouveau jeu sans ligne ici utilise l'image de data.json. */
 const ART = {
-  stormdrop: ['stormdrop', 66, 'stormdrop'], 'nfs-game': ['nfs', 39, 'nfs'], 'survival-battle': ['survival', 70, 'survival'], 'galactic-casino': ['casino', 50], 'echecs-a-trois-dimensions': ['echecs', 65, 'echecs'],
-  'crown-and-stone': ['crown', 55, 'crown'], 'defense-de-base': ['defense', 69, 'defense'], cavale: ['cavale', 33, 'cavale'], 'head-clash': ['headclash', 52, 'headclash'], 'nuit-sans-fin': ['nuit', 70, 'nuit'], 'hill-rush': ['hillrush', 57, 'hillrush']
+  stormdrop: ['stormdrop', 66, 'stormdrop'], 'nfs-game': ['nfs', 39, 'nfs'], 'survival-battle': ['survival', 73, 'survival'], 'galactic-casino': ['casino', 50], 'echecs-a-trois-dimensions': ['echecs', 65, 'echecs'],
+  'crown-and-stone': ['crown', 55, 'crown'], 'defense-de-base': ['defense', 69, 'defense'], cavale: ['cavale', 33, 'cavale'], 'head-clash': ['headclash', 52, 'headclash'], 'nuit-sans-fin': ['nuit', 64, 'nuit'], 'hill-rush': ['hillrush', 57, 'hillrush'], 'petit-roi': ['petit-roi', 50, 'petit-roi']
 };
-/* Vortex Games est toujours en premier, et ne dépend pas de data.json. */
-const VORTEX = { vortex: true, nom: 'Vortex Games', art: 'img/g/vortex.webp', x: 82, glow: '255, 122, 60', tags: ['Plateforme de jeux', 'Comptes', 'Notes et avis'], nouveau: true, jouer: BASE + 'Vortex-Games/', bouton: 'Découvrir',
+/* Night Ghost Games est toujours en premier, et ne dépend pas de data.json. */
+const PLATEFORME = { nom: 'Night Ghost Games', art: 'img/g/nightghost.webp', x: 82, glow: '255, 122, 60', tags: ['Plateforme de jeux', 'Comptes', 'Notes et avis'], nouveau: true, jouer: 'https://nightghost-games.pages.dev/', bouton: 'Découvrir',
   texte: 'Le nouveau site avec tous mes jeux au même endroit : une vraie boutique, une page pour chaque jeu, un compte pour sauvegarder ta progression, des notes et des commentaires.' };
 const prepare = j => { const a = ART[String(j.lien).toLowerCase()]; return { ...j, art: a ? `img/g/${a[0]}.webp` : j.image, x: a ? a[1] : 50, video: a && a[2] ? BASE + `Vortex-Games/video/${a[2]}.mp4` : '', glow: lueur(j.glow), tags: Array.isArray(j.tags) ? j.tags : [], jouer: dossier(j.url) || BASE + depot(j.lien) + '/', code: dossier(j.url) ? DEPOT + 'Tim-dev/tree/main/' + dossier(j.url) : DEPOT + depot(j.lien), bouton: 'Jouer' }; };
 let jeux = [], choix = -1, tire = false;
@@ -29,7 +29,7 @@ function fond(coul) {
 }
 
 /* ---------- les bandes ---------- */
-function mesure() { const n = jeux.length, l = innerWidth - 60 - 8 * (n - 1), f = Math.max(34, Math.min(86, l * .5 / n)); bandes.style.setProperty('--ferme', f + 'px'); bandes.style.setProperty('--ouvre', Math.max(290, l - f * (n - 1)) + 'px'); }
+function mesure() { const n = jeux.length, l = innerWidth - 60 - 8 * (n - 1), f = Math.max(30, Math.min(86, l * .5 / n)); bandes.style.setProperty('--ferme', f + 'px'); bandes.style.setProperty('--ouvre', Math.max(270, l - f * (n - 1)) + 'px'); }
 function monte() {
   fiche.remove(); $('#jeux').append(fiche);
   bandes.innerHTML = jeux.map((j, i) => `<article class="bande arrive" role="listitem" data-i="${i}" style="--g:${j.glow};--x:${j.x / 100};--p:${j.x}% 50%;--i:${i};--s:${i % 2 ? 1 : -1}">
@@ -69,12 +69,12 @@ addEventListener('hashchange', page);
 
 /* ---------- data.json : jeux, annonce, maintenance, GoatCounter ---------- */
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
-  jeux = [VORTEX, ...d.games.filter(j => j.visible !== false).map(prepare)]; monte();
+  jeux = [PLATEFORME, ...d.games.filter(j => j.visible !== false).map(prepare)]; monte();
   const b = d.banner || {}, m = d.maintenance || {};
   if (b.on && b.text) { $('#banner').hidden = false; $('#banner').textContent = b.text; }
   if (m.on) { $('#maint').hidden = false; $('#maint-text').textContent = m.text || 'Le site revient très bientôt !'; }
   if (/^[a-z0-9-]{2,40}$/.test(d.gc || '') && !/^(localhost|127\.)/.test(location.hostname)) { const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = 'https://' + d.gc + '.goatcounter.com/count'; document.head.append(s); }
-}).catch(() => { if (!jeux.length) { jeux = [VORTEX]; monte(); $('#nb').textContent = 'plusieurs jeux'; fiche.innerHTML = '<p>La liste des jeux n\'a pas pu se charger. Recharge la page.</p>'; } });
+}).catch(() => { if (!jeux.length) { jeux = [PLATEFORME]; monte(); $('#nb').textContent = 'plusieurs jeux'; fiche.innerHTML = '<p>La liste des jeux n\'a pas pu se charger. Recharge la page.</p>'; } });
 
 // Le bouton de l'application ne sert à rien dans l'application elle-même, ni sur iPhone
 if (window.Appli || /iPhone|iPad|iPod/.test(navigator.userAgent)) $('#appli').hidden = true;

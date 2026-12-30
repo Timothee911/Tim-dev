@@ -308,7 +308,41 @@ const PASSE=[[["or",100],["gem",20]],[["gem",5],["or",250]],[["coffre","bois"],[
 const QUETES=[["tue","Vaincs 80 monstres",80,120],["tours","Construis 10 tours",10,100],["vague","Atteins la vague 7",7,100],["parties","Termine 3 parties",3,80]];
 let S={gem:0,or:0,up:{},cape:0,capes:[0],bat:"bleu",bats:["bleu"],fl:"classique",fls:["classique"],tr:"aucune",trs:["aucune"],max:0,rec:[0,0,0],
  trophees:0,xp:0,premium:false,pris:{},q:{},qpris:{},coffres:[null,null,null,null],cadeau:false,pseudo:"Petit Roi",amis:[],defi:null,son:true};
-const save=()=>{};
+/* ---------- sauvegarde : gardée sur l'appareil, et en ligne avec un compte Night Ghost Games (voir tim-account.js) ---------- */
+const CLE="petit-roi-v1",jourdhui=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let dernier="";
+const save=()=>{const t=JSON.stringify(S);if(t===dernier)return;try{localStorage.setItem(CLE,t);dernier=t}catch(e){}};
+/* le cadeau de la boutique revient chaque jour */
+function nouveauJour(){if(S.jour===jourdhui())return;const avant=S.jour;S.jour=jourdhui();if(avant)S.cadeau=false}
+/* Partie en cours : si la page se ferme, les gains sont notés dans la sauvegarde et comptés à la prochaine ouverture. Si on revient, la note est effacée et la partie continue. */
+function noterPartie(){if(!G||G.fin||!(G.vague>1||G.tue))return;const v=Math.max(0,G.vague-1);S.enCours={i:G.i,v,vague:G.vague,tue:G.tue,tours:G.tours.length}}
+function crediter(q){
+ const n=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0)),i=n(q.i,ARENES.length-1),v=n(q.v,ARENES[i].vagues),tue=n(q.tue,1e5);
+ S.or+=v*8+Math.floor(tue/2);S.gem+=Math.floor(v/4);S.xp+=v*12;S.rec[i]=Math.max(S.rec[i],v);
+ S.q.tue=(S.q.tue||0)+tue;S.q.tours=(S.q.tours||0)+n(q.tours,1e3);S.q.vague=Math.max(S.q.vague||0,n(q.vague,ARENES[i].vagues));S.q.parties=(S.q.parties||0)+1;
+}
+function charge(){
+ let o=null;try{o=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+ if(o&&typeof o==="object"){
+  const n=(v,m=1e9)=>Math.max(0,Math.min(m,Math.floor(+v)||0)),obj=v=>v&&typeof v==="object"?v:{},tab=v=>Array.isArray(v)?v:[];
+  for(const k of["or","gem","xp","trophees"])S[k]=n(o[k]);
+  for(const[k]of AMELIO)if(n(obj(o.up)[k],5))S.up[k]=n(o.up[k],5);
+  S.max=n(o.max,2);S.rec=S.rec.map((_,i)=>n(tab(o.rec)[i],ARENES[i].vagues));
+  for(const g in GENRES){const[l,cat,porte]=GENRES[g],ok=k=>Object.prototype.hasOwnProperty.call(cat,k);
+   S[l]=[...new Set([...S[l],...tab(o[l]).filter(ok).map(k=>g==="skin"?+k:k)])];if(S[l].includes(o[porte]))S[porte]=o[porte]}
+  for(const k in obj(o.pris))if(/^\d+-[01]$/.test(k)&&o.pris[k])S.pris[k]=1;
+  for(const[k]of QUETES){if(n(obj(o.q)[k]))S.q[k]=n(o.q[k]);if(obj(o.qpris)[k])S.qpris[k]=1}
+  S.coffres=S.coffres.map((_,i)=>{const c=tab(o.coffres)[i];return typeof c==="string"&&Object.keys(COFFRES).includes(c)?c:null});
+  S.premium=!!o.premium;S.cadeau=!!o.cadeau;S.son=o.son!==false;S.jour=typeof o.jour==="string"?o.jour:"";
+  if(typeof o.pseudo==="string"&&o.pseudo.trim())S.pseudo=o.pseudo.trim().slice(0,14);
+  const ami=a=>a&&typeof a.p==="string"&&a.p.trim()?{p:a.p.trim().slice(0,14),t:n(a.t,99999),r:n(a.r,99),s:n(a.s,CAPES.length-1)}:null;
+  S.amis=tab(o.amis).map(ami).filter(Boolean).slice(0,100);S.defi=ami(o.defi);
+ }
+ if(o&&o.enCours&&typeof o.enCours==="object")crediter(o.enCours);
+ nouveauJour();choix=S.max;dernier=o&&o.enCours?"":JSON.stringify(S);save();
+ setInterval(save,1000);addEventListener("pagehide",()=>{noterPartie();save()});addEventListener("pageshow",e=>{if(e.persisted)delete S.enCours});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){noterPartie();save();return}if(S.enCours){delete S.enCours;save()}if(S.jour!==jourdhui()){nouveauJour();if(!G)menu()}},true);
+}
 const up=k=>S.up[k]||0;
 let onglet="combat",choix=0,sousCol="heros";
 const ico=(n,c="")=>`<img class="ico ${c}" src="img/ico_${n}.webp" alt="">`;
@@ -467,7 +501,7 @@ function pageAmis(){
  <div class="bandeau or">Classement des amis</div>
  ${rang.map((a,i)=>`<div class="ligne ${a.moi?"moi":""}"><span class="rang">${i+1}</span><img class="tete" src="img/port${a.s}.webp" alt=""><div><b>${echap(a.p)}${a.moi?" (toi)":""}</b><small>${a.t} trophées · vague ${a.r}</small></div>${a.moi?"":`<button class="btn or" data-d="${a.i}">Défier</button><button class="btn gris" data-x="${a.i}">✕</button>`}</div>`).join("")}
  ${S.amis.length?"":`<p class="note">Aucun ami pour l'instant. Envoie ton code, et colle celui qu'on t'envoie.</p>`}
- <p class="note">Le code contient le profil au moment où il est copié. La liste se vide quand tu fermes le jeu, car la sauvegarde est désactivée.</p>`}
+ <p class="note">Le code contient le profil au moment où il est copié. Ta liste et ta progression sont gardées avec un compte Night Ghost Games.</p>`}
 const P=n=>`<img class="art" src="img/${n}.svg" alt="">`;
 function art2d(g,v){
  if(g==="or")return P(v>=300?"p_or2":"p_or");if(g==="gem")return P(v>=30?"p_gem2":"p_gem");if(g==="coffre")return P("p_"+v);return apercuObjet(g,v)}
@@ -506,7 +540,7 @@ function menu(){
  const p=$("page");besoinStyle();musique("lobby2");
  $("niv").textContent=niveau();$("nom").textContent=S.pseudo;$("xpb").style.width=(S.xp%250)/2.5+"%";$("orl").textContent=nombre(S.or);$("gem").textContent=nombre(S.gem);
  document.querySelectorAll(".nv button").forEach(x=>x.classList.toggle("on",x.dataset.t===onglet));
- p.className=onglet;p.innerHTML={boutique:pageBoutique,collection:pageCollection,combat:pageCombat,amis:pageAmis,passe:pagePasse}[onglet]();
+ document.body.dataset.page=onglet;p.className=onglet;p.innerHTML={boutique:pageBoutique,collection:pageCollection,combat:pageCombat,amis:pageAmis,passe:pagePasse}[onglet]();
  const q=(s,f)=>p.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e.dataset,e));
  const redessine=()=>{const y=p.scrollTop;menu();p.scrollTop=y};
  q(".tuile[data-g]",d=>ficheObjet(d.g,d.k,d.r));
@@ -539,7 +573,7 @@ document.querySelectorAll(".nv button").forEach(b=>b.onclick=()=>aller(b.dataset
 
 /* ---------- fin de partie : récompenses ---------- */
 function terminer(gagne){
- G.fin=true;
+ G.fin=true;delete S.enCours;setTimeout(save,0);
  const v=gagne?G.vague:Math.max(0,G.vague-1),or=v*8+Math.floor(G.tue/2)+(gagne?60:0),gem=Math.floor(v/4)+(gagne?5:0),xp=v*12+(gagne?60:0),tr=gagne?30:v>=5?0:-Math.min(S.trophees,10);
  S.or+=or;S.gem+=gem;S.xp+=xp;S.trophees+=tr;S.rec[G.i]=Math.max(S.rec[G.i],v);if(gagne&&G.i===S.max&&S.max<2){S.max++;choix=S.max}
  S.q.tue=(S.q.tue||0)+G.tue;S.q.tours=(S.q.tours||0)+G.tours.length;S.q.vague=Math.max(S.q.vague||0,G.vague);S.q.parties=(S.q.parties||0)+1;
@@ -646,7 +680,7 @@ function lancer(i){
  const pvm=100+25*up("pv");
  G={i,a:ARENES[i],vu:null,or:10*up("or")+[0,45,100][i],pv:pvm,pvm,t:0,vague:0,file:[],att:3,spawn:0,m:[],tirs:[],tours:[],fx:[],fait:{},paye:{},
   k:{x:400,y:390,dir:1,cd:0},murs:[],ele:null,fin:false,pause:false,tue:0,camY:0};
- $("lobby").style.display="none";$("jeu").style.display="block";$("fin").style.display="none";
+ document.body.classList.add("bataille");$("lobby").style.display="none";$("jeu").style.display="block";$("fin").style.display="none";
  joy=null;batirMonde(G.a);nouvelleScene();taille();dire(PCM()?"ZQSD ou flèches pour te déplacer (Échap = pause). Les falaises se passent par les rampes.":"Glisse ton doigt pour suivre le chemin. Les falaises se passent par les rampes.",5);hud();
 }
 function dire(t,s){const m=$("msg");m.textContent=t;m.classList.remove("vu");void m.offsetWidth;m.classList.add("vu");G.msgT=s}
@@ -809,11 +843,11 @@ function manette(){const j=$("joy");j.style.display=joy?"block":"none";if(!joy)r
 cv.onpointerup=cv.onpointercancel=()=>{joy=null;manette()};
 const TOUCHES={z:"ArrowUp",w:"ArrowUp",q:"ArrowLeft",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight"},tk=e=>TOUCHES[e.key.toLowerCase()]||e.key;
 addEventListener("keydown",e=>{touches[tk(e)]=1;if(e.key==="Escape"&&G&&!G.fin&&!G.pause)$("quit").onclick();if(e.key.startsWith("Arrow")&&G)e.preventDefault()});addEventListener("keyup",e=>delete touches[tk(e)]);
-function auMenu(){document.querySelector(".hud").style.visibility="";G=null;$("jeu").style.display="none";$("lobby").style.display="flex";menu()}
+function auMenu(){document.querySelector(".hud").style.visibility="";G=null;document.body.classList.remove("bataille");$("jeu").style.display="none";$("lobby").style.display="flex";menu()}
 $("sonj").onclick=couperSon;
 $("quit").onclick=()=>{if(!G||G.fin)return;G.pause=true;joy=null;manette();$("fin").className="";$("ft").textContent="Pause";$("fp").textContent="";$("retour").textContent="Continuer";$("abandon").style.display="";$("fin").style.display="flex"};
 $("retour").onclick=()=>{if(G.fin)auMenu();else{G.pause=false;$("fin").style.display="none"}};
-$("abandon").onclick=auMenu;
+$("abandon").onclick=()=>{noterPartie();if(S.enCours){crediter(S.enCours);delete S.enCours}auMenu();save()};
 function boucle(t){
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G){if(!G.fin&&!G.pause)maj(dt);else if(G.chute&&!document.hidden)suivreChute(dt);if(G)dessiner(dt)}
@@ -982,5 +1016,5 @@ function apercu(a){
 }
 quandPret=()=>{$("page").dataset.pret=1;for(const k in APERCUS)delete APERCUS[k];if(!G)menu()};
 
-menu();requestAnimationFrame(boucle);
+charge();menu();requestAnimationFrame(boucle);
 </script></body></html>
