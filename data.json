@@ -183,6 +183,22 @@
       "texte": "Un tower defense en vue du dessus : tu es un petit roi à cheval qui tire sans arrêt, et des vagues de monstres montent vers ton château. Paie les cases au sol pour construire des tours, des remparts et améliorer ton château, puis affronte des géants, des mini-boss et des boss dans huit arènes de plus en plus dures. Un lobby avec boutique, coffres, styles de héros et de bâtiments, amis et passe de combat. Jouable sur ordinateur (ZQSD ou flèches) et sur téléphone.",
       "visible": true,
       "nouveau": true
+    },
+    {
+      "nom": "Gravolt",
+      "emoji": "🏍️",
+      "image": "img/gravolt.jpg",
+      "glow": "255, 79, 220",
+      "lien": "gravolt",
+      "url": "gravolt/",
+      "tags": [
+        "2D",
+        "Moto arcade",
+        "Un seul bouton"
+      ],
+      "texte": "Un jeu de moto arcade en 2D, avec un seul bouton ! Appuie pour accélérer, garde le doigt posé en l'air pour faire des saltos et retombe sur tes roues. La piste néon ne finit jamais et change à chaque partie. Quatre mondes avec chacun sa règle : la ville et ses loopings, des rails aimantés qui te tiennent la tête en bas, des zones sans gravité et des portails à traverser. 42 motos et voitures à débloquer, des missions et des événements. Jouable sur ordinateur (clic ou espace) et sur téléphone.",
+      "visible": true,
+      "nouveau": true
     }
   ],
   "banner": {

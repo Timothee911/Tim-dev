@@ -11,7 +11,7 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = ma
 /* Grande illustration de chaque jeu : [fichier, endroit intéressant de l'image en %, vidéo]. Un nouveau jeu sans ligne ici utilise l'image de data.json. */
 const ART = {
   stormdrop: ['stormdrop', 66, 'stormdrop'], 'nfs-game': ['nfs', 39, 'nfs'], 'survival-battle': ['survival', 73, 'survival'], 'galactic-casino': ['casino', 50], 'echecs-a-trois-dimensions': ['echecs', 65, 'echecs'],
-  'crown-and-stone': ['crown', 55, 'crown'], 'defense-de-base': ['defense', 69, 'defense'], cavale: ['cavale', 33, 'cavale'], 'head-clash': ['headclash', 47, 'headclash'], 'nuit-sans-fin': ['nuit', 64, 'nuit'], 'hill-rush': ['hillrush', 57, 'hillrush'], 'petit-roi': ['petit-roi', 50, 'petit-roi']
+  'crown-and-stone': ['crown', 55, 'crown'], 'defense-de-base': ['defense', 69, 'defense'], cavale: ['cavale', 33, 'cavale'], 'head-clash': ['headclash', 47, 'headclash'], 'nuit-sans-fin': ['nuit', 64, 'nuit'], 'hill-rush': ['hillrush', 57, 'hillrush'], 'petit-roi': ['petit-roi', 50, 'petit-roi'], gravolt: ['gravolt', 62, 'gravolt']
 };
 /* Night Ghost Games est toujours en premier, et ne dépend pas de data.json. */
 const PLATEFORME = { nom: 'Night Ghost Games', art: 'img/g/nightghost.webp', x: 82, glow: '255, 122, 60', tags: ['Plateforme de jeux', 'Comptes', 'Notes et avis'], nouveau: true, jouer: 'https://nightghost-games.pages.dev/', bouton: 'Découvrir',
